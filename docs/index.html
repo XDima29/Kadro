@@ -3,453 +3,155 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SaverApp — YouTube Video & Audio Downloader for Android</title>
-  <meta name="description" content="Download YouTube videos and audio on Android with exact quality selection (144p to 4K HDR), FFmpeg auto-muxing, and background downloads." />
-  <style>
-    :root {
-      --bg: #0c0c10;
-      --surface: #15151c;
-      --surface-2: #1d1d27;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f3f3f8;
-      --muted: #a1a1b3;
-      --accent: #e53935;
-      --accent-bright: #ff5252;
-      --accent-soft: rgba(229, 57, 53, 0.16);
-      --radius: 20px;
-    }
+  <title>SaverApp — Скачать видео с YouTube на Android в любом качестве (1080p, 4K, MP3) | APK</title>
+  <meta name="description" content="Бесплатное Android-приложение с открытым исходным кодом для скачивания видео и аудио с YouTube по ссылке. Выбор любого доступного качества (144p, 720p, 1080p60, 2K, 4K HDR), склейка звука через FFmpeg, MP3/M4A и фоновая загрузка без рекламы." />
+  <meta name="keywords" content="скачать видео с youtube на андроид, youtube downloader android apk, скачать видео с ютуба 4k, выбор качества видео youtube, скачать mp3 с youtube android, yt-dlp android, SaverApp" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#E53935" />
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+  <link rel="canonical" href="https://xdima29.github.io/SaverApp/" />
+  <link rel="alternate" hreflang="ru" href="https://xdima29.github.io/SaverApp/" />
+  <link rel="alternate" hreflang="en" href="https://xdima29.github.io/SaverApp/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://xdima29.github.io/SaverApp/en/" />
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at 15% 10%, rgba(229, 57, 53, 0.16), transparent 38%),
-                  radial-gradient(circle at 85% 20%, rgba(255, 111, 96, 0.10), transparent 36%),
-                  var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-    }
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
 
-    a { color: inherit; text-decoration: none; }
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SaverApp" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:url" content="https://xdima29.github.io/SaverApp/" />
+  <meta property="og:title" content="SaverApp — Скачать видео и аудио с YouTube на Android (144p–4K HDR)" />
+  <meta property="og:description" content="Нативный Android-загрузчик YouTube с выбором всех доступных качеств, встроенным yt-dlp + FFmpeg, скачиванием MP3/M4A и без рекламы." />
+  <meta property="og:image" content="https://xdima29.github.io/SaverApp/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SaverApp — Android приложение для скачивания видео и аудио с YouTube с выбором качества" />
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SaverApp — YouTube загрузчик на Android (144p–4K, MP3)" />
+  <meta name="twitter:description" content="Выбор любого доступного качества видео на YouTube, авто-склейка FFmpeg, аудио MP3/M4A, открытый код (MIT)." />
+  <meta name="twitter:image" content="https://xdima29.github.io/SaverApp/og-preview.png" />
 
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(14px);
-      background: rgba(12, 12, 16, 0.72);
-      border-bottom: 1px solid var(--border);
-    }
+  <link rel="stylesheet" href="styles.css" />
 
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 70px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #ff5252, #c62828);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 6px 20px rgba(229, 57, 53, 0.35);
-    }
-
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .lang-switch {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px;
-    }
-
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .lang-btn.active {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .gh-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .gh-link:hover {
-      border-color: rgba(255, 255, 255, 0.28);
-      transform: translateY(-1px);
-    }
-
-    /* Hero */
-    .hero {
-      padding: 72px 0 56px;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 48px;
-      align-items: center;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(255, 82, 82, 0.35);
-      color: #ffdad6;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 20px;
-    }
-
-    h1 {
-      font-size: clamp(2.2rem, 4.5vw, 3.4rem);
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      margin-bottom: 18px;
-      font-weight: 850;
-    }
-
-    .accent-text {
-      background: linear-gradient(90deg, #ff6f60, #ff3d3d);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero-desc {
-      color: var(--muted);
-      font-size: 1.08rem;
-      max-width: 540px;
-      margin-bottom: 28px;
-    }
-
-    .cta-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 14px 24px;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 0.98rem;
-      transition: all 0.2s ease;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #ff5252, #d32f2f);
-      color: #fff;
-      box-shadow: 0 10px 28px rgba(229, 57, 53, 0.36);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 32px rgba(229, 57, 53, 0.48);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text);
-    }
-
-    .btn-secondary:hover {
-      border-color: rgba(255, 255, 255, 0.24);
-      transform: translateY(-2px);
-    }
-
-    .meta-note {
-      color: var(--muted);
-      font-size: 0.85rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    /* Phone Mockup */
-    .phone-wrap {
-      display: flex;
-      justify-content: center;
-    }
-
-    .phone {
-      width: 318px;
-      background: #14141a;
-      border-radius: 36px;
-      padding: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 80px rgba(229, 57, 53, 0.14);
-    }
-
-    .phone-notch {
-      width: 90px;
-      height: 18px;
-      background: #0a0a0d;
-      border-radius: 999px;
-      margin: 0 auto 14px;
-    }
-
-    .mock-thumb {
-      height: 122px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #35161b, #1d1d2a 60%, #4b1518);
-      position: relative;
-      display: grid;
-      place-items: center;
-      margin-bottom: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .mock-play {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: rgba(229, 57, 53, 0.92);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 6px 20px rgba(229, 57, 53, 0.45);
-    }
-
-    .mock-duration {
-      position: absolute;
-      right: 8px;
-      bottom: 8px;
-      background: rgba(0, 0, 0, 0.78);
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-
-    .mock-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      color: #f4f4fa;
-    }
-
-    .mock-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 8px;
-    }
-
-    .mock-item.selected {
-      background: rgba(229, 57, 53, 0.18);
-      border-color: var(--accent-bright);
-    }
-
-    .mock-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .mock-q {
-      font-weight: 700;
-      font-size: 0.88rem;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .badge {
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(255, 82, 82, 0.25);
-      color: #ffdad6;
-    }
-
-    .mock-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    .mock-size {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #d6d6e2;
-    }
-
-    .mock-cta {
-      margin-top: 10px;
-      width: 100%;
-      padding: 11px;
-      text-align: center;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #ff5252, #d32f2f);
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-
-    /* Sections */
-    section {
-      padding: 48px 0;
-    }
-
-    .section-title {
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 24px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .card:hover {
-      border-color: rgba(255, 82, 82, 0.35);
-      transform: translateY(-2px);
-    }
-
-    .card-icon {
-      font-size: 1.55rem;
-      margin-bottom: 12px;
-    }
-
-    .card h3 {
-      font-size: 1.05rem;
-      margin-bottom: 8px;
-      font-weight: 700;
-    }
-
-    .card p {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .step-num {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--accent-soft);
-      color: #ff8a80;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      margin-bottom: 12px;
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 32px 0 48px;
-      margin-top: 24px;
-      color: var(--muted);
-      font-size: 0.88rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    footer a {
-      color: #ff8a80;
-    }
-
-    @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; text-align: center; padding-top: 44px; }
-      .hero-desc { margin-left: auto; margin-right: auto; }
-      .cta-group, .meta-note { justify-content: center; }
-      .grid, .steps { grid-template-columns: 1fr; }
-    }
-  </style>
+  <!-- Structured Data (Google Rich Results: SoftwareApplication + FAQPage) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "SaverApp",
+        "alternateName": "SaverApp YouTube Downloader",
+        "description": "Бесплатное Android-приложение с открытым исходным кодом для скачивания видео и аудио с YouTube по ссылке с выбором всех доступных качеств (от 144p до 4K HDR), склейкой через FFmpeg и фоновой загрузкой.",
+        "operatingSystem": "Android 8.0+",
+        "applicationCategory": "MultimediaApplication",
+        "softwareVersion": "1.0.0",
+        "inLanguage": ["ru", "en"],
+        "isAccessibleForFree": true,
+        "url": "https://xdima29.github.io/SaverApp/",
+        "downloadUrl": "https://github.com/XDima29/SaverApp/releases/latest",
+        "image": "https://xdima29.github.io/SaverApp/og-preview.png",
+        "license": "https://github.com/XDima29/SaverApp/blob/main/LICENSE",
+        "author": {
+          "@type": "Person",
+          "name": "XDima29",
+          "url": "https://github.com/XDima29"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Как скачать видео с YouTube в 1080p или 4K со звуком на Android?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "YouTube отдаёт видео высокого разрешения (1080p, 1440p, 4K) отдельно от аудиодорожки. SaverApp использует встроенный yt-dlp и FFmpeg: приложение само скачивает выбранный видеопоток и лучшую аудиодорожку, а затем объединяет их в готовый MP4-файл со звуком."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Какой APK выбрать: arm64-v8a или universal?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Для почти всех современных смартфонов Android (выпущенных после 2017 года) подходит облегчённый SaverApp-v1.0.0-arm64-v8a.apk (~70 МБ). Универсальный SaverApp-v1.0.0-universal.apk (~162 МБ) нужен только для старых 32-битных устройств (armeabi-v7a) или Android-эмуляторов (x86_64)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Можно ли скачать только аудио (MP3 или M4A) с YouTube?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Да. После анализа ссылки переключите вкладку на «Только аудио» — вы сможете скачать оригинальную дорожку M4A/WEBM (Opus) без перекодирования или выбрать конвертацию в MP3 192 кбит/с через встроенный FFmpeg."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Куда сохраняются скачанные видео и аудио?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Все файлы сохраняются через системный Android MediaStore в общедоступную папку Загрузки/SaverApp (Downloads/SaverApp), поэтому они сразу видны в Галерее, проводнике и во вкладке «Загрузки» внутри приложения."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Безопасно ли приложение SaverApp?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "SaverApp полностью открыто (лицензия MIT): исходный код на Kotlin опубликован на GitHub, в приложении нет рекламы, трекеров и скрытых разрешений. Вы можете проверить код или собрать APK самостоятельно."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Что делать, если YouTube обновился и скачивание выдаёт ошибку?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Нажмите иконку обновления (круговая стрелка) в правом верхнем углу приложения — SaverApp автоматически загрузит свежую версию движка yt-dlp без переустановки самого APK."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <header>
     <div class="container nav">
-      <div class="brand">
+      <a class="brand" href="./" aria-label="SaverApp — Главная">
         <div class="brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true">
             <path d="M5 20h14v-2H5v2zm14-9h-4V3H9v8H5l7 7 7-7z"/>
           </svg>
         </div>
         <span>SaverApp</span>
-      </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Навигация по разделам">
+        <a href="#features">Возможности</a>
+        <a href="#download">Скачать APK</a>
+        <a href="#install">Установка</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
       <div class="nav-actions">
-        <div class="lang-switch">
-          <button class="lang-btn active" id="btn-ru" onclick="setLang('ru')">RU</button>
-          <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        <div class="lang-switch" role="navigation" aria-label="Выбор языка">
+          <a class="lang-btn active" href="./" hreflang="ru">RU</a>
+          <a class="lang-btn" href="en/" hreflang="en">EN</a>
         </div>
         <a class="gh-link" href="https://github.com/XDima29/SaverApp" target="_blank" rel="noopener">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
           </svg>
           <span>GitHub</span>
@@ -462,27 +164,27 @@
     <section class="hero">
       <div>
         <div class="pill" id="release-pill">Android 8.0+ • yt-dlp + FFmpeg • v1.0.0</div>
-        <h1 data-i18n="heroTitle">Скачивайте видео с YouTube <span class="accent-text">в любом качестве</span></h1>
-        <p class="hero-desc" data-i18n="heroDesc">
-          Нативное Android-приложение на Kotlin и Jetpack Compose: показывает реальный список качеств ролика от 144p до 4K HDR, сам склеивает видео со звуком через FFmpeg и сохраняет в Загрузки.
+        <h1>Скачивайте видео с YouTube <span class="accent-text">в любом качестве</span></h1>
+        <p class="hero-desc">
+          Бесплатное нативное Android-приложение на Kotlin и Jetpack Compose: показывает все реальные качества видео от 144p до 4K HDR, автоматически склеивает видео и звук через FFmpeg, скачивает MP3/M4A и сохраняет прямо в «Загрузки».
         </p>
         <div class="cta-group">
-          <a id="dl-arm64" class="btn btn-primary" href="https://github.com/XDima29/SaverApp/releases/latest">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 20h14v-2H5v2zm14-9h-4V3H9v8H5l7 7 7-7z"/></svg>
-            <span data-i18n="btnArm64">Скачать APK (arm64 — рекомендуемый)</span>
+          <a id="dl-arm64" class="btn btn-primary" href="https://github.com/XDima29/SaverApp/releases/download/v1.0.0/SaverApp-v1.0.0-arm64-v8a.apk">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 20h14v-2H5v2zm14-9h-4V3H9v8H5l7 7 7-7z"/></svg>
+            <span>Скачать APK (arm64 • 70 МБ)</span>
           </a>
-          <a id="dl-universal" class="btn btn-secondary" href="https://github.com/XDima29/SaverApp/releases/latest">
-            <span data-i18n="btnUniversal">Универсальный APK</span>
+          <a id="dl-universal" class="btn btn-secondary" href="https://github.com/XDima29/SaverApp/releases/download/v1.0.0/SaverApp-v1.0.0-universal.apk">
+            <span>Универсальный APK (162 МБ)</span>
           </a>
         </div>
         <div class="meta-note">
-          <span data-i18n="metaOpen">🔓 Открытый исходный код (MIT)</span>
-          <span data-i18n="metaNoAds">🚫 Без рекламы и трекеров</span>
+          <span>🔓 Открытый код (MIT)</span>
+          <span>🚫 Без рекламы и трекеров</span>
           <span id="meta-downloads"></span>
         </div>
       </div>
 
-      <div class="phone-wrap">
+      <div class="phone-wrap" aria-hidden="true">
         <div class="phone">
           <div class="phone-notch"></div>
           <div class="mock-thumb">
@@ -491,7 +193,7 @@
             </div>
             <div class="mock-duration">14:32</div>
           </div>
-          <div class="mock-title" data-i18n="mockTitle">Путешествие в 4K HDR — 60 FPS</div>
+          <div class="mock-title">Путешествие в 4K HDR — 60 FPS</div>
           <div class="mock-item selected">
             <div class="mock-left">
               <div class="mock-q">2160p60 <span class="badge">4K</span></div>
@@ -516,162 +218,139 @@
           <div class="mock-item">
             <div class="mock-left">
               <div class="mock-q">MP3 • 192 kbps <span class="badge">MP3</span></div>
-              <div class="mock-sub" data-i18n="mockAudio">Только аудио • FFmpeg</div>
+              <div class="mock-sub">Только аудио • FFmpeg</div>
             </div>
             <div class="mock-size">20 МБ</div>
           </div>
-          <div class="mock-cta" data-i18n="mockCta">Скачать • 2160p60</div>
+          <div class="mock-cta">Скачать • 2160p60</div>
         </div>
       </div>
     </section>
 
-    <section>
-      <h2 class="section-title" data-i18n="featuresHeading">Возможности</h2>
+    <section id="features">
+      <h2 class="section-title">Возможности SaverApp</h2>
       <div class="grid">
-        <div class="card">
+        <article class="card">
           <div class="card-icon">🎞️</div>
-          <h3 data-i18n="f1Title">Все доступные качества</h3>
-          <p data-i18n="f1Desc">Показывает реальные потоки конкретного видео (144p, 360p, 720p, 1080p60, 2K, 4K HDR), кодеки и размер файла до начала загрузки.</p>
-        </div>
-        <div class="card">
+          <h3>Все доступные качества видео</h3>
+          <p>Показывает реальные потоки конкретного ролика (144p, 360p, 720p, 1080p60, 2K, 4K HDR), кодеки H.264/VP9/AV1 и ориентировочный размер до начала загрузки.</p>
+        </article>
+        <article class="card">
           <div class="card-icon">⚙️</div>
-          <h3 data-i18n="f2Title">Встроенный FFmpeg</h3>
-          <p data-i18n="f2Desc">YouTube отдаёт 1080p и 4K без звука — SaverApp сам скачивает аудиодорожку и склеивает всё в готовый MP4.</p>
-        </div>
-        <div class="card">
+          <h3>Автоматическая склейка FFmpeg</h3>
+          <p>Для 1080p, 2K и 4K YouTube отдаёт видео без звука — SaverApp сам скачивает лучшую аудиодорожку и собирает готовый MP4 со звуком.</p>
+        </article>
+        <article class="card">
           <div class="card-icon">🎵</div>
-          <h3 data-i18n="f3Title">Только аудио</h3>
-          <p data-i18n="f3Desc">Отдельная вкладка для загрузки оригинального аудио (M4A / Opus) или автоматической конвертации в MP3 192 кбит/с.</p>
-        </div>
-        <div class="card">
+          <h3>Скачивание только аудио (MP3/M4A)</h3>
+          <p>Отдельная вкладка позволяет сохранить оригинальный аудиопоток (M4A / Opus) или автоматически конвертировать трек в MP3 192 кбит/с.</p>
+        </article>
+        <article class="card">
           <div class="card-icon">📤</div>
-          <h3 data-i18n="f4Title">«Поделиться» из YouTube</h3>
-          <p data-i18n="f4Desc">Нажмите «Поделиться → SaverApp» прямо в YouTube — ссылка подставится сама и сразу загрузит список форматов.</p>
-        </div>
-        <div class="card">
+          <h3>«Поделиться → SaverApp» из YouTube</h3>
+          <p>Не нужно копировать ссылку вручную: нажмите «Поделиться» прямо в YouTube и выберите SaverApp — список качеств загрузится сразу.</p>
+        </article>
+        <article class="card">
           <div class="card-icon">🔔</div>
-          <h3 data-i18n="f5Title">Фоновая загрузка</h3>
-          <p data-i18n="f5Desc">Скачивание продолжается в фоне с живым прогрессом, скоростью, оставшимся временем и кнопкой отмены в шторке уведомлений.</p>
-        </div>
-        <div class="card">
+          <h3>Фоновая загрузка с уведомлением</h3>
+          <p>Foreground-сервис не прерывает скачивание при сворачивании приложения, показывая проценты, скорость, ETA и кнопку отмены в шторке.</p>
+        </article>
+        <article class="card">
           <div class="card-icon">🔄</div>
-          <h3 data-i18n="f6Title">Обновление yt-dlp в 1 клик</h3>
-          <p data-i18n="f6Desc">Кнопка обновления внутри приложения подтягивает свежую версию yt-dlp, чтобы скачивание работало стабильно.</p>
-        </div>
+          <h3>Обновление yt-dlp в одно касание</h3>
+          <p>Встроенная кнопка обновления подтягивает свежую версию yt-dlp прямо внутри приложения, чтобы загрузка не ломалась после обновлений YouTube.</p>
+        </article>
       </div>
     </section>
 
-    <section>
-      <h2 class="section-title" data-i18n="installHeading">Как установить</h2>
+    <section id="download">
+      <h2 class="section-title">Какую версию APK скачать</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Файл</th>
+              <th>Для каких устройств</th>
+              <th>Размер</th>
+              <th>Ссылка</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>SaverApp-v1.0.0-arm64-v8a.apk</strong> ⭐</td>
+              <td>Большинство современных смартфонов Android 8.0+ (рекомендуется)</td>
+              <td>~70 МБ</td>
+              <td><a id="tbl-arm64" class="table-link" href="https://github.com/XDima29/SaverApp/releases/download/v1.0.0/SaverApp-v1.0.0-arm64-v8a.apk">Скачать</a></td>
+            </tr>
+            <tr>
+              <td><strong>SaverApp-v1.0.0-universal.apk</strong></td>
+              <td>Старые 32-битные телефоны (armeabi-v7a) и эмуляторы (x86_64)</td>
+              <td>~162 МБ</td>
+              <td><a id="tbl-universal" class="table-link" href="https://github.com/XDima29/SaverApp/releases/download/v1.0.0/SaverApp-v1.0.0-universal.apk">Скачать</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 class="section-title">Как установить и пользоваться</h2>
       <div class="steps">
         <div class="card">
           <div class="step-num">1</div>
-          <h3 data-i18n="s1Title">Скачайте APK</h3>
-          <p data-i18n="s1Desc">Выберите компактный arm64-v8a APK (подходит почти для всех современных Android-смартфонов) или универсальный APK.</p>
+          <h3>Скачайте APK</h3>
+          <p>Нажмите на кнопку <strong>arm64-v8a</strong> выше (или выберите нужную сборку на странице GitHub Releases).</p>
         </div>
         <div class="card">
           <div class="step-num">2</div>
-          <h3 data-i18n="s2Title">Установите приложение</h3>
-          <p data-i18n="s2Desc">Откройте скачанный файл на телефоне (Android 8.0+) и при запросе разрешите установку из неизвестных источников.</p>
+          <h3>Установите на Android</h3>
+          <p>Откройте скачанный файл на телефоне (Android 8.0 и выше) и при запросе разрешите установку из неизвестных источников.</p>
         </div>
         <div class="card">
           <div class="step-num">3</div>
-          <h3 data-i18n="s3Title">Вставьте ссылку и скачайте</h3>
-          <p data-i18n="s3Desc">Готовые файлы сохраняются в папку «Загрузки/SaverApp» и сразу появляются в Галерее и истории приложения.</p>
+          <h3>Выберите качество и скачайте</h3>
+          <p>Вставьте ссылку или нажмите «Поделиться» в YouTube. Готовые файлы сохраняются в папку <strong>Загрузки/SaverApp</strong> и видны в Галерее.</p>
         </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2 class="section-title">Частые вопросы (FAQ)</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Как скачать видео с YouTube в 1080p или 4K со звуком на Android?</summary>
+          <p>YouTube отдаёт видео высокого разрешения (1080p, 1440p, 4K) отдельно от аудиодорожки. SaverApp использует встроенный <strong>yt-dlp</strong> и <strong>FFmpeg</strong>: приложение само скачивает выбранный видеопоток и лучшую аудиодорожку, а затем объединяет их в готовый MP4-файл со звуком.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Какой APK выбрать: arm64-v8a или universal?</summary>
+          <p>Для почти всех современных смартфонов Android (выпущенных после 2017 года) подходит облегчённый <strong>SaverApp-v1.0.0-arm64-v8a.apk</strong> (~70 МБ). Универсальный <strong>SaverApp-v1.0.0-universal.apk</strong> (~162 МБ) нужен только для старых 32-битных устройств (armeabi-v7a) или эмуляторов (x86_64).</p>
+        </details>
+        <details class="faq-item">
+          <summary>Можно ли скачать только аудио (MP3 или M4A) с YouTube?</summary>
+          <p>Да. После анализа ссылки переключите вкладку на <strong>«Только аудио»</strong> — вы сможете скачать оригинальную дорожку M4A/WEBM (Opus) без перекодирования или выбрать конвертацию в <strong>MP3 192 кбит/с</strong> через встроенный FFmpeg.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Куда сохраняются скачанные видео и аудио?</summary>
+          <p>Все файлы сохраняются через системный Android MediaStore в общедоступную папку <strong>Загрузки/SaverApp</strong> (Downloads/SaverApp), поэтому они сразу видны в Галерее, проводнике и во вкладке «Загрузки» внутри приложения.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Безопасно ли приложение SaverApp?</summary>
+          <p>SaverApp полностью открыто под лицензией MIT: весь исходный код на Kotlin опубликован на <a class="table-link" href="https://github.com/XDima29/SaverApp" target="_blank" rel="noopener">GitHub</a>, в приложении нет рекламы, аналитики и лишних разрешений. При желании вы можете собрать APK самостоятельно.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Что делать, если YouTube обновился и скачивание выдаёт ошибку?</summary>
+          <p>Нажмите иконку обновления (круговая стрелка) в правом верхнем углу приложения — SaverApp автоматически загрузит свежую версию движка yt-dlp без переустановки самого APK.</p>
+        </details>
       </div>
     </section>
 
     <footer>
-      <div>© 2026 SaverApp • <a href="https://github.com/XDima29/SaverApp" target="_blank" rel="noopener">github.com/XDima29/SaverApp</a></div>
-      <div data-i18n="footerNote">Лицензия MIT • Для личного использования</div>
+      <div>© 2026 SaverApp • <a href="https://github.com/XDima29/SaverApp" target="_blank" rel="noopener">GitHub</a> • <a href="https://github.com/XDima29/SaverApp/blob/main/README.ru.md" target="_blank" rel="noopener">README (RU)</a> • <a href="en/" hreflang="en">English version</a></div>
+      <div>Лицензия MIT • Для личного использования</div>
     </footer>
   </main>
 
   <script>
-    const i18n = {
-      ru: {
-        heroTitle: 'Скачивайте видео с YouTube <span class="accent-text">в любом качестве</span>',
-        heroDesc: 'Нативное Android-приложение на Kotlin и Jetpack Compose: показывает реальный список качеств ролика от 144p до 4K HDR, сам склеивает видео со звуком через FFmpeg и сохраняет в Загрузки.',
-        btnArm64: 'Скачать APK (arm64 — рекомендуемый)',
-        btnUniversal: 'Универсальный APK',
-        metaOpen: '🔓 Открытый исходный код (MIT)',
-        metaNoAds: '🚫 Без рекламы и трекеров',
-        mockTitle: 'Путешествие в 4K HDR — 60 FPS',
-        mockAudio: 'Только аудио • FFmpeg',
-        mockCta: 'Скачать • 2160p60',
-        featuresHeading: 'Возможности',
-        f1Title: 'Все доступные качества',
-        f1Desc: 'Показывает реальные потоки конкретного видео (144p, 360p, 720p, 1080p60, 2K, 4K HDR), кодеки и размер файла до начала загрузки.',
-        f2Title: 'Встроенный FFmpeg',
-        f2Desc: 'YouTube отдаёт 1080p и 4K без звука — SaverApp сам скачивает аудиодорожку и склеивает всё в готовый MP4.',
-        f3Title: 'Только аудио',
-        f3Desc: 'Отдельная вкладка для загрузки оригинального аудио (M4A / Opus) или автоматической конвертации в MP3 192 кбит/с.',
-        f4Title: '«Поделиться» из YouTube',
-        f4Desc: 'Нажмите «Поделиться → SaverApp» прямо в YouTube — ссылка подставится сама и сразу загрузит список форматов.',
-        f5Title: 'Фоновая загрузка',
-        f5Desc: 'Скачивание продолжается в фоне с живым прогрессом, скоростью, оставшимся временем и кнопкой отмены в шторке уведомлений.',
-        f6Title: 'Обновление yt-dlp в 1 клик',
-        f6Desc: 'Кнопка обновления внутри приложения подтягивает свежую версию yt-dlp, чтобы скачивание работало стабильно.',
-        installHeading: 'Как установить',
-        s1Title: 'Скачайте APK',
-        s1Desc: 'Выберите компактный arm64-v8a APK (подходит почти для всех современных Android-смартфонов) или универсальный APK.',
-        s2Title: 'Установите приложение',
-        s2Desc: 'Откройте скачанный файл на телефоне (Android 8.0+) и при запросе разрешите установку из неизвестных источников.',
-        s3Title: 'Вставьте ссылку и скачайте',
-        s3Desc: 'Готовые файлы сохраняются в папку «Загрузки/SaverApp» и сразу появляются в Галерее и истории приложения.',
-        footerNote: 'Лицензия MIT • Для личного использования',
-      },
-      en: {
-        heroTitle: 'Download YouTube videos <span class="accent-text">in any quality</span>',
-        heroDesc: 'Native Android app built with Kotlin & Jetpack Compose: lists every real quality from 144p to 4K HDR, automatically merges video & audio with FFmpeg, and saves directly to Downloads.',
-        btnArm64: 'Download APK (arm64 — Recommended)',
-        btnUniversal: 'Universal APK',
-        metaOpen: '🔓 Open Source (MIT)',
-        metaNoAds: '🚫 No ads or trackers',
-        mockTitle: 'Mountain Journey in 4K HDR — 60 FPS',
-        mockAudio: 'Audio only • FFmpeg',
-        mockCta: 'Download • 2160p60',
-        featuresHeading: 'Features',
-        f1Title: 'Exact Quality Picker',
-        f1Desc: 'Inspects every real format available for the video (144p, 360p, 720p, 1080p60, 2K, 4K HDR) with codecs and estimated file size.',
-        f2Title: 'Built-in FFmpeg',
-        f2Desc: 'YouTube streams 1080p+ video without audio — SaverApp automatically merges video and audio into a playable MP4.',
-        f3Title: 'Audio-Only Mode',
-        f3Desc: 'Dedicated tab to download original M4A/Opus audio tracks or convert directly to MP3 192 kbps.',
-        f4Title: 'Share from YouTube',
-        f4Desc: 'Tap Share → SaverApp inside the YouTube app to paste the link and load qualities automatically.',
-        f5Title: 'Background Service',
-        f5Desc: 'Downloads keep running in the background with live progress, speed, ETA, and cancel controls in notifications.',
-        f6Title: 'One-Tap yt-dlp Update',
-        f6Desc: 'Update the embedded yt-dlp engine right inside the app whenever YouTube changes its backend.',
-        installHeading: 'How to Install',
-        s1Title: 'Download the APK',
-        s1Desc: 'Pick the compact arm64-v8a APK (recommended for almost all modern Android phones) or the universal APK.',
-        s2Title: 'Install on Android',
-        s2Desc: 'Open the APK on your Android 8.0+ device and allow installation from unknown sources if prompted.',
-        s3Title: 'Paste Link & Download',
-        s3Desc: 'Saved files appear in Downloads/SaverApp, your Gallery, and the built-in History tab.',
-        footerNote: 'MIT License • For personal use',
-      }
-    };
-
-    function setLang(lang) {
-      document.documentElement.lang = lang;
-      document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
-      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-      const dict = i18n[lang];
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.innerHTML = dict[key];
-      });
-    }
-
-    // Auto-detect Russian vs English
-    const browserLang = (navigator.language || 'ru').toLowerCase();
-    setLang(browserLang.startsWith('ru') ? 'ru' : 'en');
-
-    // Hydrate direct APK download links from latest GitHub Release
     fetch('https://api.github.com/repos/XDima29/SaverApp/releases/latest')
       .then(r => r.ok ? r.json() : null)
       .then(release => {
@@ -681,11 +360,17 @@
         const assets = release.assets || [];
         const arm64 = assets.find(a => a.name.includes('arm64'));
         const univ = assets.find(a => a.name.includes('universal'));
-        if (arm64) document.getElementById('dl-arm64').href = arm64.browser_download_url;
-        if (univ) document.getElementById('dl-universal').href = univ.browser_download_url;
+        if (arm64) {
+          document.getElementById('dl-arm64').href = arm64.browser_download_url;
+          document.getElementById('tbl-arm64').href = arm64.browser_download_url;
+        }
+        if (univ) {
+          document.getElementById('dl-universal').href = univ.browser_download_url;
+          document.getElementById('tbl-universal').href = univ.browser_download_url;
+        }
         const total = assets.reduce((sum, a) => sum + (a.download_count || 0), 0);
         if (total > 0) {
-          document.getElementById('meta-downloads').textContent = `📥 ${total} downloads`;
+          document.getElementById('meta-downloads').textContent = `📥 Скачиваний: ${total}`;
         }
       })
       .catch(() => {});

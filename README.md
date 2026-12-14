@@ -7,7 +7,7 @@
   &nbsp;•&nbsp;
   <a href="README.ru.md">🇷🇺 Русская версия</a>
   &nbsp;•&nbsp;
-  <a href="https://xdima29.github.io/SaverApp/">🌐 App Landing Page</a>
+  <a href="https://xdima29.github.io/SaverApp/en/">🌐 App Landing Page</a>
 </p>
 
 <p>
