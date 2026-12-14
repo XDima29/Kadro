@@ -1,7 +1,7 @@
-package com.saverapp.engine
+package com.kadro.engine
 
-import com.saverapp.model.QualityOption
-import com.saverapp.model.VideoMetadata
+import com.kadro.model.QualityOption
+import com.kadro.model.VideoMetadata
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import org.json.JSONArray

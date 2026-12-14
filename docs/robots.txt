@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://xdima29.github.io/SaverApp/sitemap.xml
+Sitemap: https://xdima29.github.io/Kadro/sitemap.xml

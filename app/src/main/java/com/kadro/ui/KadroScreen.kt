@@ -1,4 +1,4 @@
-package com.saverapp.ui
+package com.kadro.ui
 
 import android.content.Context
 import android.content.Intent
@@ -91,16 +91,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.saverapp.model.DownloadRecord
-import com.saverapp.model.DownloadState
-import com.saverapp.model.EngineState
-import com.saverapp.model.QualityOption
-import com.saverapp.model.VideoMetadata
+import com.kadro.model.DownloadRecord
+import com.kadro.model.DownloadState
+import com.kadro.model.EngineState
+import com.kadro.model.QualityOption
+import com.kadro.model.VideoMetadata
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SaverAppScreen(viewModel: MainViewModel) {
+fun KadroScreen(viewModel: MainViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val engineState by viewModel.engineState.collectAsStateWithLifecycle()
     val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
@@ -139,7 +139,7 @@ fun SaverAppScreen(viewModel: MainViewModel) {
                         Spacer(Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "SaverApp",
+                                text = "Kadro",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -474,8 +474,8 @@ private fun DownloaderTab(
                         )
                         Text(
                             text = "• Вставьте ссылку на YouTube и нажмите «Получить качества», чтобы увидеть все доступные разрешения (от 144p до 4K) и аудиодорожки.\n" +
-                                "• Или нажмите «Поделиться» прямо в приложении YouTube и выберите SaverApp.\n" +
-                                "• Файлы сохраняются в папку Загрузки/SaverApp.",
+                                "• Или нажмите «Поделиться» прямо в приложении YouTube и выберите Kadro.\n" +
+                                "• Файлы сохраняются в папку Загрузки/Kadro.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -793,7 +793,7 @@ private fun DownloadStatusCard(
 
                 is DownloadState.Saving -> {
                     Text(
-                        text = "Сохранение в Загрузки/SaverApp...",
+                        text = "Сохранение в Загрузки/Kadro...",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -810,7 +810,7 @@ private fun DownloadStatusCard(
                         Spacer(Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Сохранено в Загрузки/SaverApp",
+                                text = "Сохранено в Загрузки/Kadro",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -908,7 +908,7 @@ private fun HistoryTab(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Все скачанные видео и аудио появятся здесь и в папке Загрузки/SaverApp",
+                    text = "Все скачанные видео и аудио появятся здесь и в папке Загрузки/Kadro",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

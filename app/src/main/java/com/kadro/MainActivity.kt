@@ -1,4 +1,4 @@
-package com.saverapp
+package com.kadro
 
 import android.Manifest
 import android.content.Intent
@@ -11,9 +11,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
-import com.saverapp.ui.MainViewModel
-import com.saverapp.ui.SaverAppScreen
-import com.saverapp.ui.theme.SaverAppTheme
+import com.kadro.ui.MainViewModel
+import com.kadro.ui.KadroScreen
+import com.kadro.ui.theme.KadroTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -30,8 +30,8 @@ class MainActivity : ComponentActivity() {
         handleIncomingIntent(intent)
 
         setContent {
-            SaverAppTheme {
-                SaverAppScreen(viewModel = viewModel)
+            KadroTheme {
+                KadroScreen(viewModel = viewModel)
             }
         }
     }

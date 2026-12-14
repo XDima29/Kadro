@@ -1,4 +1,4 @@
-package com.saverapp.download
+package com.kadro.download
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -12,13 +12,13 @@ import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
-import com.saverapp.MainActivity
-import com.saverapp.R
-import com.saverapp.SaverApplication
-import com.saverapp.engine.YouTubeEngine
-import com.saverapp.model.DownloadRecord
-import com.saverapp.model.DownloadState
-import com.saverapp.storage.MediaSaver
+import com.kadro.MainActivity
+import com.kadro.R
+import com.kadro.KadroApplication
+import com.kadro.engine.YouTubeEngine
+import com.kadro.model.DownloadRecord
+import com.kadro.model.DownloadState
+import com.kadro.storage.MediaSaver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -141,7 +141,7 @@ class DownloadService : Service() {
                     NOTIFICATION_ID_PROGRESS,
                     buildProgressNotification(
                         title = task.metadata.title,
-                        text = "Сохранение в Загрузки/SaverApp...",
+                        text = "Сохранение в Загрузки/Kadro...",
                         progress = -1,
                     )
                 )
@@ -168,7 +168,7 @@ class DownloadService : Service() {
                     thumbnailUrl = task.metadata.thumbnailUrl,
                 )
 
-                (application as SaverApplication).historyStore.addRecord(record)
+                (application as KadroApplication).historyStore.addRecord(record)
                 DownloadCoordinator.updateState(DownloadState.Completed(record))
                 postCompletionNotification(record)
             } catch (ce: CancellationException) {
@@ -335,10 +335,10 @@ class DownloadService : Service() {
     }
 
     companion object {
-        const val ACTION_START = "com.saverapp.action.START_DOWNLOAD"
-        const val ACTION_CANCEL = "com.saverapp.action.CANCEL_DOWNLOAD"
-        private const val CHANNEL_PROGRESS = "saver_progress_channel"
-        private const val CHANNEL_RESULT = "saver_result_channel"
+        const val ACTION_START = "com.kadro.action.START_DOWNLOAD"
+        const val ACTION_CANCEL = "com.kadro.action.CANCEL_DOWNLOAD"
+        private const val CHANNEL_PROGRESS = "kadro_progress_channel"
+        private const val CHANNEL_RESULT = "kadro_result_channel"
         private const val NOTIFICATION_ID_PROGRESS = 1001
         private const val NOTIFICATION_ID_ERROR = 1002
         private val SPEED_REGEX = Regex("""\d+(?:\.\d+)?\s*[KMG]i?B/s""", RegexOption.IGNORE_CASE)

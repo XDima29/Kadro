@@ -1,7 +1,7 @@
-package com.saverapp.storage
+package com.kadro.storage
 
 import android.content.Context
-import com.saverapp.model.DownloadRecord
+import com.kadro.model.DownloadRecord
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -83,7 +83,7 @@ class HistoryStore(context: Context) {
     }
 
     private companion object {
-        const val PREFS_NAME = "saver_app_history"
+        const val PREFS_NAME = "kadro_history"
         const val KEY_RECORDS = "download_records"
         const val MAX_HISTORY = 100
     }

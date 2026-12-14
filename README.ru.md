@@ -1,24 +1,24 @@
 <div align="center">
 
-![SaverApp Banner](assets/banner.svg)
+![Kadro Banner](assets/banner.svg)
 
 <p>
   <a href="README.md">🇬🇧 English version</a>
   &nbsp;•&nbsp;
   <a href="README.ru.md"><strong>🇷🇺 Русский</strong></a>
   &nbsp;•&nbsp;
-  <a href="https://xdima29.github.io/SaverApp/">🌐 Страница приложения</a>
+  <a href="https://xdima29.github.io/Kadro/">🌐 Страница приложения</a>
 </p>
 
 <p>
-  <a href="https://github.com/XDima29/SaverApp/releases/latest">
-    <img src="https://img.shields.io/github/v/release/XDima29/SaverApp?style=for-the-badge&color=E53935&label=%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20APK" alt="Последний релиз" />
+  <a href="https://github.com/XDima29/Kadro/releases/latest">
+    <img src="https://img.shields.io/github/v/release/XDima29/Kadro?style=for-the-badge&color=E53935&label=%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20APK" alt="Последний релиз" />
   </a>
-  <a href="https://github.com/XDima29/SaverApp/releases">
-    <img src="https://img.shields.io/github/downloads/XDima29/SaverApp/total?style=for-the-badge&color=2E7D32&label=%D0%A1%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9" alt="Скачивания" />
+  <a href="https://github.com/XDima29/Kadro/releases">
+    <img src="https://img.shields.io/github/downloads/XDima29/Kadro/total?style=for-the-badge&color=2E7D32&label=%D0%A1%D0%BA%D0%B0%D1%87%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B9" alt="Скачивания" />
   </a>
-  <a href="https://github.com/XDima29/SaverApp/actions/workflows/android.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/XDima29/SaverApp/android.yml?style=for-the-badge&label=Android%20CI" alt="Android CI" />
+  <a href="https://github.com/XDima29/Kadro/actions/workflows/android.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/XDima29/Kadro/android.yml?style=for-the-badge&label=Android%20CI" alt="Android CI" />
   </a>
   <a href="https://yoomoney.ru/fundraise/1M61LK5DNBM.261215">
     <img src="https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-%D0%AEMoney-8B3FFD?style=for-the-badge" alt="Поддержать через ЮMoney" />
@@ -43,12 +43,12 @@
 
 ## 📥 Скачать APK
 
-Готовые файлы для установки доступны в разделе **[Releases](https://github.com/XDima29/SaverApp/releases/latest)**:
+Готовые файлы для установки доступны в разделе **[Releases](https://github.com/XDima29/Kadro/releases/latest)**:
 
 | Сборка | Для каких устройств | Примечание |
 | :--- | :--- | :--- |
-| **`SaverApp-v1.0.0-arm64-v8a.apk`** ⭐ | Почти все современные смартфоны Android | Рекомендуется — компактный размер (~70 МБ) |
-| **`SaverApp-v1.0.0-universal.apk`** | Старые 32-битные телефоны и эмуляторы (`x86_64`) | Включает `arm64-v8a`, `armeabi-v7a` и `x86_64` |
+| **`Kadro-v1.0.0-arm64-v8a.apk`** ⭐ | Почти все современные смартфоны Android | Рекомендуется — компактный размер (~70 МБ) |
+| **`Kadro-v1.0.0-universal.apk`** | Старые 32-битные телефоны и эмуляторы (`x86_64`) | Включает `arm64-v8a`, `armeabi-v7a` и `x86_64` |
 
 > **Совет при первом запуске:** подождите пару секунд, пока встроенные `yt-dlp` и `FFmpeg` распакуются в память приложения.
 
@@ -57,11 +57,11 @@
 ## ✨ Возможности
 
 - **Выбор реальных качеств конкретного ролика (`144p` → `4K HDR`)** — показывает все доступные форматы видео с указанием разрешения, FPS (`30`/`60`), метки HDR, кодеков (`H.264`, `VP9`, `AV1`) и ориентировочного размера файла.
-- **Автоматическая склейка видео и звука (`FFmpeg`)** — для `1080p`, `2K` и `4K` YouTube отдаёт видео без звука; SaverApp автоматически объединяет выбранный видеопоток с лучшей аудиодорожкой в готовый `.mp4`.
+- **Автоматическая склейка видео и звука (`FFmpeg`)** — для `1080p`, `2K` и `4K` YouTube отдаёт видео без звука; Kadro автоматически объединяет выбранный видеопоток с лучшей аудиодорожкой в готовый `.mp4`.
 - **Скачивание только аудио** — отдельная вкладка для загрузки оригинальных аудиопотоков (`M4A` / `WEBM` Opus) или конвертации в **`MP3 192 кбит/с`**.
-- **«Поделиться → SaverApp» из YouTube** — нажмите кнопку «Поделиться» прямо в приложении YouTube, выберите SaverApp, и список качеств загрузится автоматически.
+- **«Поделиться → Kadro» из YouTube** — нажмите кнопку «Поделиться» прямо в приложении YouTube, выберите Kadro, и список качеств загрузится автоматически.
 - **Фоновая загрузка с уведомлением** — скачивание не прерывается при сворачивании приложения; в шторке отображается прогресс, скорость, оставшееся время и кнопка **Отмена**.
-- **Сохранение в `Загрузки/SaverApp`** — файлы сохраняются через системный `MediaStore` и сразу видны в Галерее и проводнике.
+- **Сохранение в `Загрузки/Kadro`** — файлы сохраняются через системный `MediaStore` и сразу видны в Галерее и проводнике.
 - **Обновление `yt-dlp` в одно нажатие** — кнопка в верхней панели обновляет встроенный `yt-dlp` прямо внутри приложения, если YouTube изменил алгоритмы отдачи видео.
 - **История загрузок** — отдельная вкладка со скачанными файлами и кнопками **Открыть** и **Поделиться**.
 - **Современный интерфейс Material 3** — светлая и тёмная темы на Jetpack Compose.
@@ -73,7 +73,7 @@
 1. Установите APK на смартфон (Android 8.0 и выше; при необходимости разрешите установку из неизвестных источников).
 2. Вставьте ссылку на YouTube и нажмите **«Получить качества»** *(или отправьте видео через «Поделиться» прямо из YouTube)*.
 3. Выберите вкладку **Видео** или **Только аудио**, отметьте нужное качество и нажмите **«Скачать»**.
-4. Готовые файлы появятся в папке **`Загрузки/SaverApp`** и во вкладке **«Загрузки»**.
+4. Готовые файлы появятся в папке **`Загрузки/Kadro`** и во вкладке **«Загрузки»**.
 
 ---
 
@@ -91,22 +91,22 @@
 ### Структура проекта
 
 ```text
-app/src/main/java/com/saverapp/
+app/src/main/java/com/kadro/
 ├── MainActivity.kt                  # Основная Activity, разрешения и перехват ACTION_SEND
-├── SaverApplication.kt              # Асинхронная инициализация yt-dlp / FFmpeg и обновление
+├── KadroApplication.kt              # Асинхронная инициализация yt-dlp / FFmpeg и обновление
 ├── engine/
 │   └── YouTubeEngine.kt             # Разбор форматов, группировка качеств и запуск загрузки
 ├── download/
 │   ├── DownloadCoordinator.kt       # Состояние активной загрузки
 │   └── DownloadService.kt           # Фоновый сервис и уведомления с прогрессом
 ├── storage/
-│   ├── MediaSaver.kt                # Сохранение в Загрузки/SaverApp через MediaStore
+│   ├── MediaSaver.kt                # Сохранение в Загрузки/Kadro через MediaStore
 │   └── HistoryStore.kt              # Хранение истории загрузок
 ├── model/
 │   └── VideoModels.kt               # Модели данных и состояния UI
 └── ui/
     ├── MainViewModel.kt             # Логика экранов
-    ├── SaverAppScreen.kt            # Compose UI (вкладки «Скачать» и «Загрузки»)
+    ├── KadroScreen.kt            # Compose UI (вкладки «Скачать» и «Загрузки»)
     ├── Formatters.kt                # Форматирование длительности, размера и даты
     └── theme/Theme.kt               # Светлая и тёмная темы Material 3
 ```
@@ -122,8 +122,8 @@ app/src/main/java/com/saverapp/
 ### Команды сборки
 
 ```bash
-git clone https://github.com/XDima29/SaverApp.git
-cd SaverApp
+git clone https://github.com/XDima29/Kadro.git
+cd Kadro
 
 # Сборка универсального APK (arm64-v8a, armeabi-v7a, x86_64)
 ./gradlew assembleDebug
@@ -138,7 +138,7 @@ cd SaverApp
 
 ## ❤️ Поддержать проект
 
-SaverApp полностью бесплатный, открытый и без рекламы. Если приложение оказалось полезным, вы можете поддержать автора:
+Kadro полностью бесплатный, открытый и без рекламы. Если приложение оказалось полезным, вы можете поддержать автора:
 
 - 💜 **[Поддержать через ЮMoney](https://yoomoney.ru/fundraise/1M61LK5DNBM.261215)**
 - ⭐ **Поставить звезду (Star)** этому репозиторию на GitHub

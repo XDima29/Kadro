@@ -1,11 +1,11 @@
-package com.saverapp.download
+package com.kadro.download
 
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
-import com.saverapp.model.DownloadState
-import com.saverapp.model.QualityOption
-import com.saverapp.model.VideoMetadata
+import com.kadro.model.DownloadState
+import com.kadro.model.QualityOption
+import com.kadro.model.VideoMetadata
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,7 +36,7 @@ object DownloadCoordinator {
 
     fun startDownload(context: Context, metadata: VideoMetadata, quality: QualityOption) {
         if (isBusy()) return
-        val processId = "saver_${System.currentTimeMillis()}"
+        val processId = "kadro_${System.currentTimeMillis()}"
         val task = PendingDownloadTask(
             processId = processId,
             metadata = metadata,

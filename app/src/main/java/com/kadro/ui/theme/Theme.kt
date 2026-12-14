@@ -1,4 +1,4 @@
-package com.saverapp.ui.theme
+package com.kadro.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -51,7 +51,7 @@ private val LightColors = lightColorScheme(
 )
 
 @Composable
-fun SaverAppTheme(
+fun KadroTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {

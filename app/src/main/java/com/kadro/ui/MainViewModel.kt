@@ -1,17 +1,17 @@
-package com.saverapp.ui
+package com.kadro.ui
 
 import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.saverapp.SaverApplication
-import com.saverapp.download.DownloadCoordinator
-import com.saverapp.engine.YouTubeEngine
-import com.saverapp.model.DownloadRecord
-import com.saverapp.model.DownloadState
-import com.saverapp.model.EngineState
-import com.saverapp.model.QualityOption
-import com.saverapp.model.VideoMetadata
+import com.kadro.KadroApplication
+import com.kadro.download.DownloadCoordinator
+import com.kadro.engine.YouTubeEngine
+import com.kadro.model.DownloadRecord
+import com.kadro.model.DownloadState
+import com.kadro.model.EngineState
+import com.kadro.model.QualityOption
+import com.kadro.model.VideoMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,11 +50,11 @@ data class MainUiState(
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val saverApp: SaverApplication = application as SaverApplication
+    private val kadroApp: KadroApplication = application as KadroApplication
 
-    val engineState: StateFlow<EngineState> = saverApp.engineState
+    val engineState: StateFlow<EngineState> = kadroApp.engineState
     val downloadState: StateFlow<DownloadState> = DownloadCoordinator.state
-    val history: StateFlow<List<DownloadRecord>> = saverApp.historyStore.records
+    val history: StateFlow<List<DownloadRecord>> = kadroApp.historyStore.records
 
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
@@ -90,7 +90,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun retryEngineInit() {
-        saverApp.initializeEngine()
+        kadroApp.initializeEngine()
     }
 
     fun fetchFormats() {
@@ -198,7 +198,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _uiState.update { it.copy(isUpdatingEngine = true) }
             val message = try {
-                saverApp.updateYtDlp()
+                kadroApp.updateYtDlp()
             } catch (t: Throwable) {
                 "Ошибка обновления yt-dlp: ${t.message ?: "проверьте интернет"}"
             }
@@ -207,11 +207,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun removeHistoryItem(id: String) {
-        saverApp.historyStore.removeRecord(id)
+        kadroApp.historyStore.removeRecord(id)
     }
 
     fun clearHistory() {
-        saverApp.historyStore.clearAll()
+        kadroApp.historyStore.clearAll()
     }
 
     fun consumeSnackbar() {

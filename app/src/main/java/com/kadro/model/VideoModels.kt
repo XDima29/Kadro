@@ -1,4 +1,4 @@
-package com.saverapp.model
+package com.kadro.model
 
 data class VideoMetadata(
     val id: String,

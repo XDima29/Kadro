@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.saverapp"
+    namespace = "com.kadro"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.saverapp"
+        applicationId = "com.kadro.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

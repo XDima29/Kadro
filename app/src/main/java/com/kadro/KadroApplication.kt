@@ -1,8 +1,8 @@
-package com.saverapp
+package com.kadro
 
 import android.app.Application
-import com.saverapp.model.EngineState
-import com.saverapp.storage.HistoryStore
+import com.kadro.model.EngineState
+import com.kadro.storage.HistoryStore
 import com.yausername.ffmpeg.FFmpeg
 import com.yausername.youtubedl_android.YoutubeDL
 import kotlinx.coroutines.CoroutineScope
@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class SaverApplication : Application() {
+class KadroApplication : Application() {
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

@@ -1,24 +1,24 @@
 <div align="center">
 
-![SaverApp Banner](assets/banner.svg)
+![Kadro Banner](assets/banner.svg)
 
 <p>
   <a href="README.md"><strong>🇬🇧 English</strong></a>
   &nbsp;•&nbsp;
   <a href="README.ru.md">🇷🇺 Русская версия</a>
   &nbsp;•&nbsp;
-  <a href="https://xdima29.github.io/SaverApp/en/">🌐 App Landing Page</a>
+  <a href="https://xdima29.github.io/Kadro/en/">🌐 App Landing Page</a>
 </p>
 
 <p>
-  <a href="https://github.com/XDima29/SaverApp/releases/latest">
-    <img src="https://img.shields.io/github/v/release/XDima29/SaverApp?style=for-the-badge&color=E53935&label=Download%20APK" alt="Latest Release" />
+  <a href="https://github.com/XDima29/Kadro/releases/latest">
+    <img src="https://img.shields.io/github/v/release/XDima29/Kadro?style=for-the-badge&color=E53935&label=Download%20APK" alt="Latest Release" />
   </a>
-  <a href="https://github.com/XDima29/SaverApp/releases">
-    <img src="https://img.shields.io/github/downloads/XDima29/SaverApp/total?style=for-the-badge&color=2E7D32&label=Downloads" alt="Downloads" />
+  <a href="https://github.com/XDima29/Kadro/releases">
+    <img src="https://img.shields.io/github/downloads/XDima29/Kadro/total?style=for-the-badge&color=2E7D32&label=Downloads" alt="Downloads" />
   </a>
-  <a href="https://github.com/XDima29/SaverApp/actions/workflows/android.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/XDima29/SaverApp/android.yml?style=for-the-badge&label=Android%20CI" alt="Android CI" />
+  <a href="https://github.com/XDima29/Kadro/actions/workflows/android.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/XDima29/Kadro/android.yml?style=for-the-badge&label=Android%20CI" alt="Android CI" />
   </a>
   <a href="https://yoomoney.ru/fundraise/1M61LK5DNBM.261215">
     <img src="https://img.shields.io/badge/Support-YooMoney-8B3FFD?style=for-the-badge" alt="Support via YooMoney" />
@@ -43,12 +43,12 @@
 
 ## 📥 Download
 
-Get the ready-to-install APK from the **[Releases page](https://github.com/XDima29/SaverApp/releases/latest)**:
+Get the ready-to-install APK from the **[Releases page](https://github.com/XDima29/Kadro/releases/latest)**:
 
 | Build | Best For | Notes |
 | :--- | :--- | :--- |
-| **`SaverApp-v1.0.0-arm64-v8a.apk`** ⭐ | Almost all modern Android phones | Recommended — smaller download size (~70 MB) |
-| **`SaverApp-v1.0.0-universal.apk`** | Older 32-bit devices & x86_64 emulators | Includes `arm64-v8a`, `armeabi-v7a`, and `x86_64` |
+| **`Kadro-v1.0.0-arm64-v8a.apk`** ⭐ | Almost all modern Android phones | Recommended — smaller download size (~70 MB) |
+| **`Kadro-v1.0.0-universal.apk`** | Older 32-bit devices & x86_64 emulators | Includes `arm64-v8a`, `armeabi-v7a`, and `x86_64` |
 
 > **First launch tip:** Allow a few seconds on the very first run while `yt-dlp` and `FFmpeg` unpack into app storage.
 
@@ -57,11 +57,11 @@ Get the ready-to-install APK from the **[Releases page](https://github.com/XDima
 ## ✨ Features
 
 - **Exact Quality Selection (`144p` → `4K HDR`)** — Fetches every real format available for the specific YouTube video, showing resolution, FPS (`30`/`60`), HDR badge, codecs (`H.264`, `VP9`, `AV1`), and estimated total file size.
-- **Automatic Video + Audio Muxing (`FFmpeg`)** — YouTube serves 1080p, 1440p, and 4K video without audio; SaverApp automatically merges the best audio stream into a universally playable `.mp4`.
+- **Automatic Video + Audio Muxing (`FFmpeg`)** — YouTube serves 1080p, 1440p, and 4K video without audio; Kadro automatically merges the best audio stream into a universally playable `.mp4`.
 - **Audio-Only Downloads** — Dedicated tab to save native audio streams (`M4A` / `WEBM` Opus) or convert directly to **`MP3 192 kbps`** via FFmpeg.
-- **Share Directly from YouTube** — Tap **Share → SaverApp** inside the YouTube app to automatically load the link and fetch available qualities.
+- **Share Directly from YouTube** — Tap **Share → Kadro** inside the YouTube app to automatically load the link and fetch available qualities.
 - **Background Foreground Service** — Downloads keep running smoothly when you switch apps, with live percentage, speed, ETA, and a **Cancel** button in the notification shade.
-- **Saved to `Downloads/SaverApp`** — Uses Android `MediaStore` so downloaded videos and audio immediately appear in your Gallery and Files app.
+- **Saved to `Downloads/Kadro`** — Uses Android `MediaStore` so downloaded videos and audio immediately appear in your Gallery and Files app.
 - **One-Tap `yt-dlp` Updater** — Refresh the embedded `yt-dlp` engine inside the app anytime YouTube updates its streaming backend.
 - **Download History** — Keep track of downloaded files with quick **Open** and **Share** actions.
 - **Material 3 UI** — Clean Jetpack Compose interface with automatic Light & Dark theme support.
@@ -70,10 +70,10 @@ Get the ready-to-install APK from the **[Releases page](https://github.com/XDima
 
 ## 🚀 How to Use
 
-1. Open **SaverApp** and paste a YouTube link (or use **Share → SaverApp** directly from YouTube).
+1. Open **Kadro** and paste a YouTube link (or use **Share → Kadro** directly from YouTube).
 2. Tap **Получить качества** (Fetch qualities) to view the video preview and all available resolutions.
 3. Choose **Video** or **Audio Only**, select your desired quality, and tap **Download**.
-4. Find your saved files in **`Downloads/SaverApp`** or under the **Загрузки** (History) tab.
+4. Find your saved files in **`Downloads/Kadro`** or under the **Загрузки** (History) tab.
 
 ---
 
@@ -91,22 +91,22 @@ Get the ready-to-install APK from the **[Releases page](https://github.com/XDima
 ### Project Structure
 
 ```text
-app/src/main/java/com/saverapp/
+app/src/main/java/com/kadro/
 ├── MainActivity.kt                  # Edge-to-edge activity, permissions & ACTION_SEND handler
-├── SaverApplication.kt              # Async yt-dlp / FFmpeg initialization & in-app updater
+├── KadroApplication.kt              # Async yt-dlp / FFmpeg initialization & in-app updater
 ├── engine/
 │   └── YouTubeEngine.kt             # Format extraction, smart deduplication & download runner
 ├── download/
 │   ├── DownloadCoordinator.kt       # Shared download state & task coordination
 │   └── DownloadService.kt           # Foreground service with live progress notifications
 ├── storage/
-│   ├── MediaSaver.kt                # MediaStore saving to Downloads/SaverApp
+│   ├── MediaSaver.kt                # MediaStore saving to Downloads/Kadro
 │   └── HistoryStore.kt              # Persistent download history
 ├── model/
 │   └── VideoModels.kt               # Domain models & UI states
 └── ui/
     ├── MainViewModel.kt             # Screen state management
-    ├── SaverAppScreen.kt            # Compose UI (Downloader + History tabs)
+    ├── KadroScreen.kt            # Compose UI (Downloader + History tabs)
     ├── Formatters.kt                # Duration, file size & date formatters
     └── theme/Theme.kt               # Material 3 light & dark color schemes
 ```
@@ -122,8 +122,8 @@ app/src/main/java/com/saverapp/
 ### Build Commands
 
 ```bash
-git clone https://github.com/XDima29/SaverApp.git
-cd SaverApp
+git clone https://github.com/XDima29/Kadro.git
+cd Kadro
 
 # Build universal APK (arm64-v8a, armeabi-v7a, x86_64)
 ./gradlew assembleDebug
@@ -138,7 +138,7 @@ The output APK will be placed at `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## ❤️ Support the Project
 
-SaverApp is free, open source, and completely ad-free. If the app helps you, you can support its development:
+Kadro is free, open source, and completely ad-free. If the app helps you, you can support its development:
 
 - 💜 **[Donate via YooMoney](https://yoomoney.ru/fundraise/1M61LK5DNBM.261215)**
 - ⭐ **Star this repository** on GitHub to help others discover it
@@ -147,7 +147,7 @@ SaverApp is free, open source, and completely ad-free. If the app helps you, you
 
 ## ⚠️ Disclaimer
 
-SaverApp is intended for personal, educational, and offline archival use only. Please respect YouTube's Terms of Service and content creators' copyrights.
+Kadro is intended for personal, educational, and offline archival use only. Please respect YouTube's Terms of Service and content creators' copyrights.
 
 ## 📄 License
 

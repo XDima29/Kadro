@@ -1,4 +1,4 @@
-package com.saverapp.storage
+package com.kadro.storage
 
 import android.content.ContentValues
 import android.content.Context
@@ -57,7 +57,7 @@ object MediaSaver {
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, fileName)
             put(MediaStore.Downloads.MIME_TYPE, mimeType)
-            put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/SaverApp")
+            put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Kadro")
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
 
@@ -100,7 +100,7 @@ object MediaSaver {
     ): SavedMediaResult {
         val downloadsDir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-            "SaverApp"
+            "Kadro"
         )
         if (!downloadsDir.exists()) downloadsDir.mkdirs()
 

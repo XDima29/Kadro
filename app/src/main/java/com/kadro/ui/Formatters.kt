@@ -1,4 +1,4 @@
-package com.saverapp.ui
+package com.kadro.ui
 
 import java.text.SimpleDateFormat
 import java.util.Date

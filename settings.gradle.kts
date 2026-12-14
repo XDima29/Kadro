@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SaverApp"
+rootProject.name = "Kadro"
 include(":app")
