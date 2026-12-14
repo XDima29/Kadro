@@ -20,6 +20,9 @@
   <a href="https://github.com/XDima29/SaverApp/actions/workflows/android.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/XDima29/SaverApp/android.yml?style=for-the-badge&label=Android%20CI" alt="Android CI" />
   </a>
+  <a href="https://yoomoney.ru/fundraise/1M61LK5DNBM.261215">
+    <img src="https://img.shields.io/badge/%D0%9F%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-%D0%AEMoney-8B3FFD?style=for-the-badge" alt="Поддержать через ЮMoney" />
+  </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="Лицензия MIT" />
   </a>
@@ -130,6 +133,15 @@ cd SaverApp
 ```
 
 Готовый файл появится по пути `app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
+## ❤️ Поддержать проект
+
+SaverApp полностью бесплатный, открытый и без рекламы. Если приложение оказалось полезным, вы можете поддержать автора:
+
+- 💜 **[Поддержать через ЮMoney](https://yoomoney.ru/fundraise/1M61LK5DNBM.261215)**
+- ⭐ **Поставить звезду (Star)** этому репозиторию на GitHub
 
 ---
 

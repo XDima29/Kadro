@@ -20,6 +20,9 @@
   <a href="https://github.com/XDima29/SaverApp/actions/workflows/android.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/XDima29/SaverApp/android.yml?style=for-the-badge&label=Android%20CI" alt="Android CI" />
   </a>
+  <a href="https://yoomoney.ru/fundraise/1M61LK5DNBM.261215">
+    <img src="https://img.shields.io/badge/Support-YooMoney-8B3FFD?style=for-the-badge" alt="Support via YooMoney" />
+  </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="MIT License" />
   </a>
@@ -130,6 +133,15 @@ cd SaverApp
 ```
 
 The output APK will be placed at `app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
+## ❤️ Support the Project
+
+SaverApp is free, open source, and completely ad-free. If the app helps you, you can support its development:
+
+- 💜 **[Donate via YooMoney](https://yoomoney.ru/fundraise/1M61LK5DNBM.261215)**
+- ⭐ **Star this repository** on GitHub to help others discover it
 
 ---
 

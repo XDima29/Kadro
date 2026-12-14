@@ -466,6 +466,52 @@ details.faq-item p {
   font-size: 0.94rem;
 }
 
+/* Support Banner */
+.support-card {
+  background: linear-gradient(135deg, rgba(139, 63, 255, 0.16), rgba(229, 57, 53, 0.14) 60%, var(--surface));
+  border: 1px solid rgba(168, 108, 255, 0.32);
+  border-radius: 24px;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.support-copy {
+  max-width: 580px;
+}
+
+.support-copy h2 {
+  font-size: 1.55rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+
+.support-copy p {
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+
+.support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.btn-yoomoney {
+  background: linear-gradient(135deg, #8b3ffd, #6d28d9);
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(139, 63, 253, 0.34);
+}
+
+.btn-yoomoney:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(139, 63, 253, 0.48);
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 32px 0 48px;
