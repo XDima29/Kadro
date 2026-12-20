@@ -3,17 +3,23 @@ package com.kadro
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
-import com.kadro.ui.MainViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kadro.ui.KadroScreen
+import com.kadro.ui.MainViewModel
 import com.kadro.ui.theme.KadroTheme
+import com.kadro.ui.theme.isAppearanceDark
 
 class MainActivity : ComponentActivity() {
 
@@ -30,7 +36,25 @@ class MainActivity : ComponentActivity() {
         handleIncomingIntent(intent)
 
         setContent {
-            KadroTheme {
+            val appearance by viewModel.appearance.collectAsStateWithLifecycle()
+            val isDark = isAppearanceDark(appearance)
+
+            LaunchedEffect(isDark) {
+                enableEdgeToEdge(
+                    statusBarStyle = if (isDark) {
+                        SystemBarStyle.dark(Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    },
+                    navigationBarStyle = if (isDark) {
+                        SystemBarStyle.dark(Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    },
+                )
+            }
+
+            KadroTheme(appearance = appearance) {
                 KadroScreen(viewModel = viewModel)
             }
         }

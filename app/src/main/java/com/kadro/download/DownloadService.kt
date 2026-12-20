@@ -12,9 +12,10 @@ import android.os.Build
 import android.os.IBinder
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import com.kadro.KadroApplication
 import com.kadro.MainActivity
 import com.kadro.R
-import com.kadro.KadroApplication
+import com.kadro.engine.DownloadOutput
 import com.kadro.engine.YouTubeEngine
 import com.kadro.model.DownloadRecord
 import com.kadro.model.DownloadState
@@ -81,51 +82,83 @@ class DownloadService : Service() {
             val workDir = File(cacheDir, "dl_${task.processId}")
             try {
                 var lastNotifyTime = 0L
-                val downloadedFile = YouTubeEngine.download(
+                val expectedClips = if (task.splitByChapters) {
+                    if (task.selectedChapterIndices.isNotEmpty()) {
+                        task.selectedChapterIndices.size
+                    } else {
+                        task.metadata.chapters.size
+                    }
+                } else {
+                    0
+                }
+
+                val output = YouTubeEngine.download(
                     url = task.metadata.url,
                     quality = task.quality,
+                    audioTrack = task.audioTrack,
+                    splitByChapters = task.splitByChapters,
+                    selectedChapterIndices = task.selectedChapterIndices,
                     workDir = workDir,
                     processId = task.processId,
-                    onProgress = { progress, etaSeconds, line, isMerging ->
+                    onProgress = { progress, etaSeconds, line, isMerging, isSplitting ->
                         if (cancelledByUser.get()) return@download
                         val now = SystemClock.elapsedRealtime()
-                        if (isMerging) {
-                            DownloadCoordinator.updateState(
-                                DownloadState.Merging(task.metadata.title, task.quality.label)
-                            )
-                            if (now - lastNotifyTime > 300L) {
-                                lastNotifyTime = now
-                                notificationManager.notify(
-                                    NOTIFICATION_ID_PROGRESS,
-                                    buildProgressNotification(
-                                        title = task.metadata.title,
-                                        text = "Обработка и склейка (FFmpeg)...",
-                                        progress = -1,
-                                    )
+                        when {
+                            isSplitting -> {
+                                DownloadCoordinator.updateState(
+                                    DownloadState.SplittingChapters(task.metadata.title, expectedClips)
                                 )
+                                if (now - lastNotifyTime > 300L) {
+                                    lastNotifyTime = now
+                                    notificationManager.notify(
+                                        NOTIFICATION_ID_PROGRESS,
+                                        buildProgressNotification(
+                                            title = task.metadata.title,
+                                            text = "Нарезка по таймкодам ($expectedClips клипов)...",
+                                            progress = -1,
+                                        )
+                                    )
+                                }
                             }
-                        } else {
-                            val clamped = progress.coerceIn(0f, 100f)
-                            val statusText = formatProgressStatus(clamped, etaSeconds, line)
-                            DownloadCoordinator.updateState(
-                                DownloadState.Downloading(
-                                    title = task.metadata.title,
-                                    qualityLabel = task.quality.label,
-                                    progress = clamped,
-                                    etaSeconds = etaSeconds,
-                                    statusText = statusText,
+                            isMerging -> {
+                                DownloadCoordinator.updateState(
+                                    DownloadState.Merging(task.metadata.title, task.quality.label)
                                 )
-                            )
-                            if (now - lastNotifyTime > 300L) {
-                                lastNotifyTime = now
-                                notificationManager.notify(
-                                    NOTIFICATION_ID_PROGRESS,
-                                    buildProgressNotification(
+                                if (now - lastNotifyTime > 300L) {
+                                    lastNotifyTime = now
+                                    notificationManager.notify(
+                                        NOTIFICATION_ID_PROGRESS,
+                                        buildProgressNotification(
+                                            title = task.metadata.title,
+                                            text = "Обработка и склейка (FFmpeg)...",
+                                            progress = -1,
+                                        )
+                                    )
+                                }
+                            }
+                            else -> {
+                                val clamped = progress.coerceIn(0f, 100f)
+                                val statusText = formatProgressStatus(clamped, etaSeconds, line)
+                                DownloadCoordinator.updateState(
+                                    DownloadState.Downloading(
                                         title = task.metadata.title,
-                                        text = statusText,
-                                        progress = clamped.roundToInt(),
+                                        qualityLabel = task.quality.label,
+                                        progress = clamped,
+                                        etaSeconds = etaSeconds,
+                                        statusText = statusText,
                                     )
                                 )
+                                if (now - lastNotifyTime > 300L) {
+                                    lastNotifyTime = now
+                                    notificationManager.notify(
+                                        NOTIFICATION_ID_PROGRESS,
+                                        buildProgressNotification(
+                                            title = task.metadata.title,
+                                            text = statusText,
+                                            progress = clamped.roundToInt(),
+                                        )
+                                    )
+                                }
                             }
                         }
                     }
@@ -141,37 +174,79 @@ class DownloadService : Service() {
                     NOTIFICATION_ID_PROGRESS,
                     buildProgressNotification(
                         title = task.metadata.title,
-                        text = "Сохранение в Загрузки/Kadro...",
+                        text = if (task.splitByChapters) {
+                            "Сохранение клипов в Загрузки/Kadro..."
+                        } else {
+                            "Сохранение в Загрузки/Kadro..."
+                        },
                         progress = -1,
                     )
                 )
 
-                val saved = MediaSaver.saveToDownloads(
-                    context = applicationContext,
-                    sourceFile = downloadedFile,
-                    videoTitle = task.metadata.title,
-                    qualityTag = task.quality.label,
-                    isAudioOnly = task.quality.isAudioOnly,
-                )
-
-                val record = DownloadRecord(
-                    id = UUID.randomUUID().toString(),
-                    title = task.metadata.title,
-                    uploader = task.metadata.uploader,
-                    qualityLabel = task.quality.label,
-                    fileName = saved.fileName,
-                    contentUri = saved.uri.toString(),
-                    mimeType = saved.mimeType,
-                    fileSizeBytes = saved.fileSizeBytes,
-                    timestampMillis = System.currentTimeMillis(),
-                    isAudioOnly = task.quality.isAudioOnly,
-                    thumbnailUrl = task.metadata.thumbnailUrl,
-                )
+                val record = when (output) {
+                    is DownloadOutput.SingleFile -> {
+                        val saved = MediaSaver.saveToDownloads(
+                            context = applicationContext,
+                            sourceFile = output.file,
+                            videoTitle = task.metadata.title,
+                            qualityTag = task.quality.label,
+                            isAudioOnly = task.quality.isAudioOnly,
+                        )
+                        DownloadRecord(
+                            id = UUID.randomUUID().toString(),
+                            title = task.metadata.title,
+                            uploader = task.metadata.uploader,
+                            qualityLabel = task.quality.label,
+                            fileName = saved.fileName,
+                            contentUri = saved.uri.toString(),
+                            mimeType = saved.mimeType,
+                            fileSizeBytes = saved.fileSizeBytes,
+                            timestampMillis = System.currentTimeMillis(),
+                            isAudioOnly = task.quality.isAudioOnly,
+                            thumbnailUrl = task.metadata.thumbnailUrl,
+                            audioTrackLabel = task.audioTrack?.takeIf { task.metadata.audioTracks.size > 1 }?.label,
+                            chaptersCount = 0,
+                            folderPath = saved.folderDisplayPath,
+                        )
+                    }
+                    is DownloadOutput.ChapterFiles -> {
+                        val subfolder = MediaSaver.sanitizeFolderName(task.metadata.title)
+                        val savedList = output.files.map { chapterFile ->
+                            MediaSaver.saveToDownloads(
+                                context = applicationContext,
+                                sourceFile = chapterFile,
+                                videoTitle = task.metadata.title,
+                                qualityTag = task.quality.label,
+                                isAudioOnly = task.quality.isAudioOnly,
+                                subfolderName = subfolder,
+                                customBaseName = chapterFile.nameWithoutExtension,
+                            )
+                        }
+                        val firstSaved = savedList.first()
+                        val totalBytes = savedList.sumOf { it.fileSizeBytes }
+                        DownloadRecord(
+                            id = UUID.randomUUID().toString(),
+                            title = task.metadata.title,
+                            uploader = task.metadata.uploader,
+                            qualityLabel = task.quality.label,
+                            fileName = "${savedList.size} клипов • $subfolder",
+                            contentUri = firstSaved.uri.toString(),
+                            mimeType = firstSaved.mimeType,
+                            fileSizeBytes = totalBytes,
+                            timestampMillis = System.currentTimeMillis(),
+                            isAudioOnly = task.quality.isAudioOnly,
+                            thumbnailUrl = task.metadata.thumbnailUrl,
+                            audioTrackLabel = task.audioTrack?.takeIf { task.metadata.audioTracks.size > 1 }?.label,
+                            chaptersCount = savedList.size,
+                            folderPath = firstSaved.folderDisplayPath,
+                        )
+                    }
+                }
 
                 (application as KadroApplication).historyStore.addRecord(record)
                 DownloadCoordinator.updateState(DownloadState.Completed(record))
                 postCompletionNotification(record)
-            } catch (ce: CancellationException) {
+            } catch (_: CancellationException) {
                 DownloadCoordinator.updateState(DownloadState.Cancelled)
             } catch (t: Throwable) {
                 if (cancelledByUser.get()) {
@@ -272,10 +347,16 @@ class DownloadService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+        val summaryText = if (record.chaptersCount > 0) {
+            "${record.chaptersCount} клипов сохранено в ${record.folderPath ?: "Загрузки/Kadro"}"
+        } else {
+            "${record.title} (${record.qualityLabel})"
+        }
+
         val notification = NotificationCompat.Builder(this, CHANNEL_RESULT)
             .setSmallIcon(R.drawable.ic_download_notification)
             .setContentTitle("Загрузка завершена")
-            .setContentText("${record.title} (${record.qualityLabel})")
+            .setContentText(summaryText)
             .setAutoCancel(true)
             .setContentIntent(openPending)
             .build()

@@ -18,9 +18,14 @@ data class SavedMediaResult(
     val fileName: String,
     val mimeType: String,
     val fileSizeBytes: Long,
+    val folderDisplayPath: String,
 )
 
 object MediaSaver {
+
+    fun sanitizeFolderName(title: String): String {
+        return sanitizeFileName(title).take(60).ifBlank { "Kadro_Clips" }
+    }
 
     fun saveToDownloads(
         context: Context,
@@ -28,21 +33,39 @@ object MediaSaver {
         videoTitle: String,
         qualityTag: String,
         isAudioOnly: Boolean,
+        subfolderName: String? = null,
+        customBaseName: String? = null,
     ): SavedMediaResult {
         val extension = sourceFile.extension.lowercase().ifBlank {
             if (isAudioOnly) "m4a" else "mp4"
         }
         val mimeType = resolveMimeType(extension, isAudioOnly)
-        val safeTitle = sanitizeFileName(videoTitle).take(80).ifBlank { "youtube_media" }
-        val safeTag = sanitizeFileName(qualityTag).take(24)
-        val baseName = if (safeTag.isNotBlank()) "${safeTitle}_$safeTag" else safeTitle
+        val baseName = if (!customBaseName.isNullOrBlank()) {
+            sanitizeFileName(customBaseName).take(90).ifBlank { "clip" }
+        } else {
+            val safeTitle = sanitizeFileName(videoTitle).take(80).ifBlank { "youtube_media" }
+            val safeTag = sanitizeFileName(qualityTag).take(24)
+            if (safeTag.isNotBlank()) "${safeTitle}_$safeTag" else safeTitle
+        }
         val fileName = "$baseName.$extension"
         val fileSize = sourceFile.length()
 
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            saveWithMediaStore(context, sourceFile, fileName, mimeType, fileSize)
+        val safeSubfolder = subfolderName?.let { sanitizeFolderName(it) }
+        val relativeDir = if (safeSubfolder != null) {
+            "${Environment.DIRECTORY_DOWNLOADS}/Kadro/$safeSubfolder"
         } else {
-            saveLegacy(context, sourceFile, baseName, extension, mimeType, fileSize)
+            "${Environment.DIRECTORY_DOWNLOADS}/Kadro"
+        }
+        val displayFolder = if (safeSubfolder != null) {
+            "Загрузки/Kadro/$safeSubfolder"
+        } else {
+            "Загрузки/Kadro"
+        }
+
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            saveWithMediaStore(context, sourceFile, fileName, mimeType, fileSize, relativeDir, displayFolder)
+        } else {
+            saveLegacy(context, sourceFile, baseName, extension, mimeType, fileSize, safeSubfolder, displayFolder)
         }
     }
 
@@ -52,12 +75,14 @@ object MediaSaver {
         fileName: String,
         mimeType: String,
         fileSize: Long,
+        relativeDir: String,
+        displayFolder: String,
     ): SavedMediaResult {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, fileName)
             put(MediaStore.Downloads.MIME_TYPE, mimeType)
-            put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Kadro")
+            put(MediaStore.Downloads.RELATIVE_PATH, relativeDir)
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
 
@@ -86,6 +111,7 @@ object MediaSaver {
             fileName = fileName,
             mimeType = mimeType,
             fileSizeBytes = fileSize,
+            folderDisplayPath = displayFolder,
         )
     }
 
@@ -97,11 +123,14 @@ object MediaSaver {
         extension: String,
         mimeType: String,
         fileSize: Long,
+        safeSubfolder: String?,
+        displayFolder: String,
     ): SavedMediaResult {
-        val downloadsDir = File(
+        val baseDir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
             "Kadro"
         )
+        val downloadsDir = if (safeSubfolder != null) File(baseDir, safeSubfolder) else baseDir
         if (!downloadsDir.exists()) downloadsDir.mkdirs()
 
         var target = File(downloadsDir, "$baseName.$extension")
@@ -135,6 +164,7 @@ object MediaSaver {
             fileName = target.name,
             mimeType = mimeType,
             fileSizeBytes = fileSize,
+            folderDisplayPath = displayFolder,
         )
     }
 
@@ -157,5 +187,6 @@ object MediaSaver {
             .replace(Regex("""[\\/:*?"<>|\n\r\t]+"""), " ")
             .replace(Regex("""\s{2,}"""), " ")
             .trim()
+            .trim('.')
     }
 }

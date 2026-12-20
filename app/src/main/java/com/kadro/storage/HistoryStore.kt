@@ -52,6 +52,9 @@ class HistoryStore(context: Context) {
                             timestampMillis = obj.optLong("timestampMillis", 0L),
                             isAudioOnly = obj.optBoolean("isAudioOnly", false),
                             thumbnailUrl = obj.optString("thumbnailUrl").takeIf { it.isNotBlank() },
+                            audioTrackLabel = obj.optString("audioTrackLabel").takeIf { it.isNotBlank() },
+                            chaptersCount = obj.optInt("chaptersCount", 0),
+                            folderPath = obj.optString("folderPath").takeIf { it.isNotBlank() },
                         )
                     )
                 }
@@ -76,6 +79,9 @@ class HistoryStore(context: Context) {
                 put("timestampMillis", item.timestampMillis)
                 put("isAudioOnly", item.isAudioOnly)
                 put("thumbnailUrl", item.thumbnailUrl ?: "")
+                put("audioTrackLabel", item.audioTrackLabel ?: "")
+                put("chaptersCount", item.chaptersCount)
+                put("folderPath", item.folderPath ?: "")
             }
             array.put(obj)
         }

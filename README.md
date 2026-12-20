@@ -47,8 +47,8 @@ Get the ready-to-install APK from the **[Releases page](https://github.com/XDima
 
 | Build | Best For | Notes |
 | :--- | :--- | :--- |
-| **`Kadro-v1.0.0-arm64-v8a.apk`** ⭐ | Almost all modern Android phones | Recommended — smaller download size (~70 MB) |
-| **`Kadro-v1.0.0-universal.apk`** | Older 32-bit devices & x86_64 emulators | Includes `arm64-v8a`, `armeabi-v7a`, and `x86_64` |
+| **`Kadro-v1.1.0-arm64-v8a.apk`** ⭐ | Almost all modern Android phones | Recommended — smaller download size (~70 MB) |
+| **`Kadro-v1.1.0-universal.apk`** | Older 32-bit devices & x86_64 emulators | Includes `arm64-v8a`, `armeabi-v7a`, and `x86_64` |
 
 > **First launch tip:** Allow a few seconds on the very first run while `yt-dlp` and `FFmpeg` unpack into app storage.
 
@@ -58,13 +58,15 @@ Get the ready-to-install APK from the **[Releases page](https://github.com/XDima
 
 - **Exact Quality Selection (`144p` → `4K HDR`)** — Fetches every real format available for the specific YouTube video, showing resolution, FPS (`30`/`60`), HDR badge, codecs (`H.264`, `VP9`, `AV1`), and estimated total file size.
 - **Automatic Video + Audio Muxing (`FFmpeg`)** — YouTube serves 1080p, 1440p, and 4K video without audio; Kadro automatically merges the best audio stream into a universally playable `.mp4`.
+- **Audio Track / Language Selection** — Detects multi-language YouTube audio tracks (original & dubbed), lets you pick the exact audio language, and recalculates file size automatically.
+- **Chapter / Timestamp Splitting** — If a video contains chapters (timestamps), toggle chapter splitting to select specific clips and save them into a dedicated subfolder (`Downloads/Kadro/<Video Title>/`).
 - **Audio-Only Downloads** — Dedicated tab to save native audio streams (`M4A` / `WEBM` Opus) or convert directly to **`MP3 192 kbps`** via FFmpeg.
 - **Share Directly from YouTube** — Tap **Share → Kadro** inside the YouTube app to automatically load the link and fetch available qualities.
 - **Background Foreground Service** — Downloads keep running smoothly when you switch apps, with live percentage, speed, ETA, and a **Cancel** button in the notification shade.
 - **Saved to `Downloads/Kadro`** — Uses Android `MediaStore` so downloaded videos and audio immediately appear in your Gallery and Files app.
 - **One-Tap `yt-dlp` Updater** — Refresh the embedded `yt-dlp` engine inside the app anytime YouTube updates its streaming backend.
 - **Download History** — Keep track of downloaded files with quick **Open** and **Share** actions.
-- **Material 3 UI** — Clean Jetpack Compose interface with automatic Light & Dark theme support.
+- **Theme Studio & Material 3 UI** — 4 theme modes (System, Light, Dark, pure **AMOLED Black**), 6 curated color palettes + **Material You** dynamic colors on Android 12+.
 
 ---
 

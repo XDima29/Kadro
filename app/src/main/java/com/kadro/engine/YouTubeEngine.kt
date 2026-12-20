@@ -1,17 +1,26 @@
 package com.kadro.engine
 
+import com.kadro.model.AudioTrackOption
 import com.kadro.model.QualityOption
+import com.kadro.model.VideoChapter
 import com.kadro.model.VideoMetadata
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.Locale
 import kotlin.math.roundToInt
+
+sealed interface DownloadOutput {
+    data class SingleFile(val file: File) : DownloadOutput
+    data class ChapterFiles(val files: List<File>) : DownloadOutput
+}
 
 object YouTubeEngine {
 
     private val urlRegex = Regex("""https?://[^\s<>"]+""", RegexOption.IGNORE_CASE)
+    private val chapterPrefixRegex = Regex("""^(\d{1,3})\s*-\s*""")
 
     fun extractUrl(rawInput: String): String? {
         val trimmed = rawInput.trim()
@@ -53,8 +62,12 @@ object YouTubeEngine {
         val formatsArray = root.optJSONArray("formats") ?: JSONArray()
         val parsedFormats = parseRawFormats(formatsArray, duration)
 
-        val videoQualities = buildVideoQualities(parsedFormats)
-        val audioQualities = buildAudioQualities(parsedFormats, duration)
+        val audioTracks = buildAudioTracks(parsedFormats, duration)
+        val defaultAudioTrack = audioTracks.firstOrNull { it.isDefault } ?: audioTracks.firstOrNull()
+        val videoQualities = buildVideoQualities(parsedFormats, defaultAudioTrack)
+        val audioQualities = defaultAudioTrack?.trackFormats?.takeIf { it.isNotEmpty() }
+            ?: buildAudioQualities(parsedFormats, duration)
+        val chapters = parseChapters(root.optJSONArray("chapters"))
 
         if (videoQualities.isEmpty() && audioQualities.isEmpty()) {
             throw IllegalStateException("Для этого видео не найдено доступных форматов для скачивания.")
@@ -69,25 +82,84 @@ object YouTubeEngine {
             thumbnailUrl = thumbnail,
             videoQualities = videoQualities,
             audioQualities = audioQualities,
+            audioTracks = audioTracks,
+            chapters = chapters,
         )
+    }
+
+    fun resolveFormatSelector(
+        quality: QualityOption,
+        audioTrack: AudioTrackOption?,
+    ): String {
+        if (quality.isAudioOnly) {
+            return if (audioTrack != null && quality.extractAudioFormat == "mp3") {
+                "${audioTrack.preferredFormatId}/bestaudio/best"
+            } else {
+                quality.formatSelector
+            }
+        }
+
+        val videoId = quality.videoFormatId ?: return quality.formatSelector
+        if (audioTrack == null) return quality.formatSelector
+
+        if (quality.hasEmbeddedAudio && audioTrack.isDefault) {
+            return videoId
+        }
+
+        val chosenVideoId = if (quality.hasEmbeddedAudio && !quality.videoOnlyFormatId.isNullOrBlank()) {
+            quality.videoOnlyFormatId
+        } else {
+            videoId
+        }
+        return "$chosenVideoId+${audioTrack.preferredFormatId}/$chosenVideoId+bestaudio/best"
+    }
+
+    fun estimateSizeBytes(
+        quality: QualityOption,
+        audioTrack: AudioTrackOption?,
+    ): Long? {
+        if (quality.isAudioOnly || audioTrack == null) return quality.estimatedSizeBytes
+        if (quality.hasEmbeddedAudio && audioTrack.isDefault) return quality.estimatedSizeBytes
+        val vSize = quality.videoSizeBytes ?: return quality.estimatedSizeBytes
+        val aSize = audioTrack.estimatedSizeBytes
+        return if (aSize != null) vSize + aSize else vSize
+    }
+
+    fun codecSummaryWithAudio(
+        quality: QualityOption,
+        audioTrack: AudioTrackOption?,
+    ): String {
+        if (quality.isAudioOnly || audioTrack == null || quality.videoCodecName.isBlank()) {
+            return quality.codecInfo
+        }
+        val fpsText = if (quality.fps > 0) " • ${quality.fps} fps" else ""
+        return "MP4 • ${quality.videoCodecName} + ${audioTrack.codecName}$fpsText"
     }
 
     fun download(
         url: String,
         quality: QualityOption,
+        audioTrack: AudioTrackOption?,
+        splitByChapters: Boolean,
+        selectedChapterIndices: Set<Int>,
         workDir: File,
         processId: String,
-        onProgress: (progress: Float, etaSeconds: Long, line: String, isMerging: Boolean) -> Unit,
-    ): File {
+        onProgress: (progress: Float, etaSeconds: Long, line: String, isMerging: Boolean, isSplitting: Boolean) -> Unit,
+    ): DownloadOutput {
         if (!workDir.exists()) workDir.mkdirs()
         workDir.listFiles()?.forEach { it.deleteRecursively() }
 
+        val chaptersDir = File(workDir, "chapters")
+        if (splitByChapters) chaptersDir.mkdirs()
+
+        val formatSelector = resolveFormatSelector(quality, audioTrack)
         val outputTemplate = File(workDir, "media_output.%(ext)s").absolutePath
+
         val request = YoutubeDLRequest(url).apply {
             addOption("--no-playlist")
             addOption("--no-mtime")
             addOption("--no-check-certificates")
-            addOption("-f", quality.formatSelector)
+            addOption("-f", formatSelector)
             addOption("-o", outputTemplate)
 
             if (quality.isAudioOnly) {
@@ -101,15 +173,49 @@ object YouTubeEngine {
             } else if (quality.mergeToMp4) {
                 addOption("--merge-output-format", "mp4")
             }
+
+            if (splitByChapters) {
+                addOption("--split-chapters")
+                val chapterTemplate = File(
+                    chaptersDir,
+                    "%(section_number)02d - %(section_title).80s.%(ext)s",
+                ).absolutePath
+                addOption("-o", "chapter:$chapterTemplate")
+            }
         }
 
         YoutubeDL.getInstance().execute(request, processId) { progress, etaInSeconds, line ->
             val lower = line.lowercase()
-            val isMerging = lower.contains("[merger]") ||
-                lower.contains("merging formats") ||
-                lower.contains("[extractaudio]") ||
-                lower.contains("destination:") && lower.endsWith(".mp3")
-            onProgress(progress, etaInSeconds, line, isMerging)
+            val isSplitting = lower.contains("[splitchapters]") ||
+                lower.contains("splitting video by chapters") ||
+                lower.contains("splitting by chapters")
+            val isMerging = !isSplitting && (
+                lower.contains("[merger]") ||
+                    lower.contains("merging formats") ||
+                    lower.contains("[extractaudio]") ||
+                    (lower.contains("destination:") && lower.endsWith(".mp3"))
+                )
+            onProgress(progress, etaInSeconds, line, isMerging, isSplitting)
+        }
+
+        if (splitByChapters) {
+            val allChapters = chaptersDir.listFiles()
+                ?.filter { it.isFile && it.length() > 0L && !it.name.endsWith(".part") && !it.name.endsWith(".ytdl") }
+                ?.sortedBy { extractChapterNumber(it.name) ?: Int.MAX_VALUE }
+                .orEmpty()
+
+            val filteredChapters = if (selectedChapterIndices.isNotEmpty()) {
+                allChapters.filter { file ->
+                    val num = extractChapterNumber(file.name)
+                    num == null || num in selectedChapterIndices
+                }
+            } else {
+                allChapters
+            }
+
+            if (filteredChapters.isNotEmpty()) {
+                return DownloadOutput.ChapterFiles(filteredChapters)
+            }
         }
 
         val producedFiles = workDir.listFiles()
@@ -117,12 +223,39 @@ object YouTubeEngine {
             ?.sortedByDescending { it.length() }
             .orEmpty()
 
-        return producedFiles.firstOrNull()
+        val mainFile = producedFiles.firstOrNull()
             ?: throw IllegalStateException("Файл после загрузки не найден.")
+
+        return DownloadOutput.SingleFile(mainFile)
     }
 
     fun cancel(processId: String) {
         YoutubeDL.getInstance().destroyProcessById(processId)
+    }
+
+    private fun extractChapterNumber(fileName: String): Int? {
+        return chapterPrefixRegex.find(fileName)?.groupValues?.getOrNull(1)?.toIntOrNull()
+    }
+
+    private fun parseChapters(array: JSONArray?): List<VideoChapter> {
+        if (array == null || array.length() == 0) return emptyList()
+        return buildList {
+            for (i in 0 until array.length()) {
+                val obj = array.optJSONObject(i) ?: continue
+                val start = obj.optDouble("start_time", -1.0)
+                val end = obj.optDouble("end_time", -1.0)
+                if (start < 0.0 || end <= start) continue
+                val title = obj.optString("title").trim().ifBlank { "Клип ${i + 1}" }
+                add(
+                    VideoChapter(
+                        index = i + 1,
+                        title = title,
+                        startTimeSeconds = start.toLong(),
+                        endTimeSeconds = end.toLong(),
+                    )
+                )
+            }
+        }
     }
 
     private data class RawFormat(
@@ -138,10 +271,15 @@ object YouTubeEngine {
         val tbr: Double,
         val dynamicRange: String,
         val protocol: String,
+        val language: String,
+        val formatNote: String,
+        val languagePreference: Int,
     ) {
         val hasVideo: Boolean get() = vcodec != "none" && vcodec.isNotBlank() && height > 0
         val hasAudio: Boolean get() = acodec != "none" && acodec.isNotBlank()
         val isHdr: Boolean get() = dynamicRange.isNotBlank() && !dynamicRange.equals("SDR", ignoreCase = true)
+        val isDrc: Boolean get() = formatId.endsWith("-drc", ignoreCase = true) ||
+            formatNote.contains("drc", ignoreCase = true)
     }
 
     private fun parseRawFormats(array: JSONArray, durationSeconds: Long): List<RawFormat> {
@@ -165,6 +303,14 @@ object YouTubeEngine {
             val abr = obj.optDouble("abr", 0.0).takeIf { !it.isNaN() } ?: 0.0
             val tbr = obj.optDouble("tbr", 0.0).takeIf { !it.isNaN() } ?: 0.0
             val dynamicRange = obj.optString("dynamic_range", "SDR").ifBlank { "SDR" }
+            val rawLang = obj.optString("language", "").trim()
+            val language = if (rawLang.equals("null", ignoreCase = true) || rawLang.equals("none", ignoreCase = true)) {
+                ""
+            } else {
+                rawLang
+            }
+            val formatNote = obj.optString("format_note", "").trim()
+            val languagePreference = obj.optInt("language_preference", -1)
 
             val exactSize = obj.optLong("filesize", -1L).takeIf { it > 0L }
             val approxSize = obj.optLong("filesize_approx", -1L).takeIf { it > 0L }
@@ -189,21 +335,108 @@ object YouTubeEngine {
                     tbr = tbr,
                     dynamicRange = dynamicRange,
                     protocol = protocol,
+                    language = language,
+                    formatNote = formatNote,
+                    languagePreference = languagePreference,
                 )
             )
         }
         return result
     }
 
-    private fun buildVideoQualities(formats: List<RawFormat>): List<QualityOption> {
-        val audioStreams = formats.filter { !it.hasVideo && it.hasAudio }
-        val bestM4aAudio = audioStreams
-            .filter { it.ext == "m4a" || it.acodec.startsWith("mp4a", ignoreCase = true) }
-            .maxByOrNull { it.abr.takeIf { b -> b > 0 } ?: it.tbr }
-        val bestAnyAudio = audioStreams
-            .maxByOrNull { it.abr.takeIf { b -> b > 0 } ?: it.tbr }
-        val preferredAudio = bestM4aAudio ?: bestAnyAudio
+    private fun buildAudioTracks(
+        formats: List<RawFormat>,
+        durationSeconds: Long,
+    ): List<AudioTrackOption> {
+        val audioOnly = formats.filter { !it.hasVideo && it.hasAudio }
+        if (audioOnly.isEmpty()) return emptyList()
 
+        data class TrackKey(
+            val langNormalized: String,
+            val isDubbed: Boolean,
+        )
+
+        val grouped = audioOnly.groupBy { f ->
+            val lang = f.language.lowercase().substringBefore('-').ifBlank { "default" }
+            val noteLower = f.formatNote.lowercase()
+            val isDubbed = noteLower.contains("dub") || noteLower.contains("дубл") || noteLower.contains("auto-dub")
+            TrackKey(langNormalized = lang, isDubbed = isDubbed)
+        }
+
+        val tracks = grouped.entries.mapNotNull { (key, streams) ->
+            val nonDrc = streams.filterNot { it.isDrc }.ifEmpty { streams }
+            val bestM4a = nonDrc
+                .filter { it.ext == "m4a" || it.acodec.startsWith("mp4a", ignoreCase = true) }
+                .maxByOrNull { it.abr.takeIf { b -> b > 0 } ?: it.tbr }
+            val bestAny = nonDrc.maxByOrNull { it.abr.takeIf { b -> b > 0 } ?: it.tbr }
+            val preferred = bestM4a ?: bestAny ?: return@mapNotNull null
+
+            val isOriginal = streams.any {
+                it.formatNote.contains("original", ignoreCase = true) ||
+                    it.formatNote.contains("оригинал", ignoreCase = true) ||
+                    it.languagePreference >= 1
+            }
+            val rawCode = streams.firstOrNull { it.language.isNotBlank() }?.language
+            val langLabel = formatLanguageLabel(rawCode)
+            val badge = when {
+                isOriginal -> "Оригинал"
+                key.isDubbed -> "Дубляж"
+                else -> null
+            }
+            val displayLabel = when {
+                langLabel == null -> "Основная дорожка"
+                badge != null -> "$langLabel ($badge)"
+                else -> langLabel
+            }
+
+            val bitrate = (preferred.abr.takeIf { it > 0 } ?: preferred.tbr).roundToInt()
+            val trackAudioQualities = buildAudioQualities(nonDrc, durationSeconds)
+
+            AudioTrackOption(
+                id = "track_${key.langNormalized}_${key.isDubbed}_${preferred.formatId}",
+                languageCode = rawCode,
+                label = displayLabel,
+                badge = badge,
+                preferredFormatId = preferred.formatId,
+                codecName = prettyAudioCodec(preferred.acodec),
+                bitrateKbps = bitrate,
+                estimatedSizeBytes = preferred.filesize,
+                isDefault = false,
+                trackFormats = trackAudioQualities,
+            )
+        }
+
+        val sorted = tracks.sortedWith(
+            compareByDescending<AudioTrackOption> { it.badge == "Оригинал" }
+                .thenByDescending { it.languageCode?.startsWith("ru", ignoreCase = true) == true }
+                .thenByDescending { it.languageCode?.startsWith("en", ignoreCase = true) == true }
+                .thenBy { it.label }
+        )
+
+        return sorted.mapIndexed { index, track ->
+            track.copy(isDefault = index == 0)
+        }
+    }
+
+    private fun formatLanguageLabel(code: String?): String? {
+        val clean = code?.trim().orEmpty()
+        if (clean.isEmpty() || clean.equals("default", ignoreCase = true) || clean.equals("und", ignoreCase = true)) {
+            return null
+        }
+        val locale = Locale.forLanguageTag(clean)
+        val ruName = locale.getDisplayLanguage(Locale.forLanguageTag("ru")).trim()
+        if (ruName.isEmpty() || ruName.equals(clean, ignoreCase = true)) {
+            return clean.uppercase()
+        }
+        return ruName.replaceFirstChar { ch ->
+            if (ch.isLowerCase()) ch.titlecase(Locale.forLanguageTag("ru")) else ch.toString()
+        }
+    }
+
+    private fun buildVideoQualities(
+        formats: List<RawFormat>,
+        defaultAudioTrack: AudioTrackOption?,
+    ): List<QualityOption> {
         val videoStreams = formats.filter { it.hasVideo }
         if (videoStreams.isEmpty()) return emptyList()
 
@@ -220,28 +453,34 @@ object YouTubeEngine {
         val options = grouped.entries.mapNotNull { (key, candidates) ->
             val chosen = candidates.maxWithOrNull(
                 compareBy<RawFormat>(
-                    // Prefer H.264 (avc1) for universal Android/player compatibility, then VP9, then AV1
                     { codecPriority(it.vcodec, key.height) },
-                    // Prefer already-muxed streams if same codec priority
                     { if (it.hasAudio) 1 else 0 },
-                    // Prefer https over m3u8_native when both exist
                     { if (it.protocol.startsWith("http")) 1 else 0 },
-                    // Prefer higher bitrate
                     { it.tbr },
                 )
             ) ?: return@mapNotNull null
 
+            val bestVideoOnly = candidates
+                .filter { !it.hasAudio }
+                .maxWithOrNull(
+                    compareBy<RawFormat>(
+                        { codecPriority(it.vcodec, key.height) },
+                        { if (it.protocol.startsWith("http")) 1 else 0 },
+                        { it.tbr },
+                    )
+                )
+
             val needsAudioMerge = !chosen.hasAudio
-            val audioForMerge = if (needsAudioMerge) preferredAudio else null
+            val audioForMerge = if (needsAudioMerge) defaultAudioTrack else null
             val formatSelector = when {
                 !needsAudioMerge -> chosen.formatId
-                audioForMerge != null -> "${chosen.formatId}+${audioForMerge.formatId}/${chosen.formatId}+bestaudio/best"
+                audioForMerge != null -> "${chosen.formatId}+${audioForMerge.preferredFormatId}/${chosen.formatId}+bestaudio/best"
                 else -> "${chosen.formatId}+bestaudio/best"
             }
 
             val totalSize = when {
-                chosen.filesize != null && audioForMerge?.filesize != null ->
-                    chosen.filesize + audioForMerge.filesize
+                chosen.filesize != null && audioForMerge?.estimatedSizeBytes != null ->
+                    chosen.filesize + audioForMerge.estimatedSizeBytes
                 else -> chosen.filesize
             }
 
@@ -260,7 +499,7 @@ object YouTubeEngine {
             val videoCodecName = prettyVideoCodec(chosen.vcodec)
             val audioCodecName = when {
                 chosen.hasAudio -> prettyAudioCodec(chosen.acodec)
-                audioForMerge != null -> prettyAudioCodec(audioForMerge.acodec)
+                audioForMerge != null -> audioForMerge.codecName
                 else -> "Аудио"
             }
             val fpsText = if (chosen.fps > 0) " • ${chosen.fps} fps" else ""
@@ -278,6 +517,11 @@ object YouTubeEngine {
                 formatSelector = formatSelector,
                 mergeToMp4 = true,
                 outputExtension = "mp4",
+                videoFormatId = chosen.formatId,
+                videoOnlyFormatId = bestVideoOnly?.formatId,
+                hasEmbeddedAudio = chosen.hasAudio,
+                videoSizeBytes = chosen.filesize,
+                videoCodecName = videoCodecName,
             )
         }
 
@@ -304,7 +548,7 @@ object YouTubeEngine {
             }
             result.add(
                 QualityOption(
-                    id = "audio_mp3_192",
+                    id = "audio_mp3_192_${bestAudio.formatId}",
                     label = "MP3 • 192 кбит/с",
                     badge = "MP3",
                     codecInfo = "Универсальный аудиофайл (конвертация FFmpeg)",

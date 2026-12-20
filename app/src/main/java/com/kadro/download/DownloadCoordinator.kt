@@ -3,6 +3,7 @@ package com.kadro.download
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.kadro.model.AudioTrackOption
 import com.kadro.model.DownloadState
 import com.kadro.model.QualityOption
 import com.kadro.model.VideoMetadata
@@ -15,6 +16,9 @@ data class PendingDownloadTask(
     val processId: String,
     val metadata: VideoMetadata,
     val quality: QualityOption,
+    val audioTrack: AudioTrackOption?,
+    val splitByChapters: Boolean,
+    val selectedChapterIndices: Set<Int>,
 )
 
 object DownloadCoordinator {
@@ -29,18 +33,29 @@ object DownloadCoordinator {
             is DownloadState.Starting,
             is DownloadState.Downloading,
             is DownloadState.Merging,
+            is DownloadState.SplittingChapters,
             is DownloadState.Saving -> true
             else -> false
         }
     }
 
-    fun startDownload(context: Context, metadata: VideoMetadata, quality: QualityOption) {
+    fun startDownload(
+        context: Context,
+        metadata: VideoMetadata,
+        quality: QualityOption,
+        audioTrack: AudioTrackOption?,
+        splitByChapters: Boolean,
+        selectedChapterIndices: Set<Int>,
+    ) {
         if (isBusy()) return
         val processId = "kadro_${System.currentTimeMillis()}"
         val task = PendingDownloadTask(
             processId = processId,
             metadata = metadata,
             quality = quality,
+            audioTrack = audioTrack,
+            splitByChapters = splitByChapters && metadata.chapters.isNotEmpty(),
+            selectedChapterIndices = selectedChapterIndices,
         )
         currentTask.set(task)
         _state.value = DownloadState.Starting(metadata.title, quality.label)

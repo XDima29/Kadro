@@ -7,10 +7,14 @@ import androidx.lifecycle.viewModelScope
 import com.kadro.KadroApplication
 import com.kadro.download.DownloadCoordinator
 import com.kadro.engine.YouTubeEngine
+import com.kadro.model.AccentPalette
+import com.kadro.model.AppAppearance
+import com.kadro.model.AudioTrackOption
 import com.kadro.model.DownloadRecord
 import com.kadro.model.DownloadState
 import com.kadro.model.EngineState
 import com.kadro.model.QualityOption
+import com.kadro.model.ThemeMode
 import com.kadro.model.VideoMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,13 +38,24 @@ data class MainUiState(
     val metadata: VideoMetadata? = null,
     val selectedTab: MediaTab = MediaTab.VIDEO,
     val selectedQualityId: String? = null,
+    val selectedAudioTrackId: String? = null,
+    val splitByChapters: Boolean = false,
+    val selectedChapterIndices: Set<Int> = emptySet(),
     val isUpdatingEngine: Boolean = false,
     val snackbarMessage: String? = null,
 ) {
+    val selectedAudioTrack: AudioTrackOption?
+        get() = metadata?.audioTracks?.firstOrNull { it.id == selectedAudioTrackId }
+            ?: metadata?.audioTracks?.firstOrNull { it.isDefault }
+            ?: metadata?.audioTracks?.firstOrNull()
+
     val activeQualities: List<QualityOption>
         get() = when (selectedTab) {
             MediaTab.VIDEO -> metadata?.videoQualities.orEmpty()
-            MediaTab.AUDIO -> metadata?.audioQualities.orEmpty()
+            MediaTab.AUDIO -> {
+                selectedAudioTrack?.trackFormats?.takeIf { it.isNotEmpty() }
+                    ?: metadata?.audioQualities.orEmpty()
+            }
         }
 
     val selectedQuality: QualityOption?
@@ -53,13 +68,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val kadroApp: KadroApplication = application as KadroApplication
 
     val engineState: StateFlow<EngineState> = kadroApp.engineState
+    val ytDlpVersion: StateFlow<String?> = kadroApp.ytDlpVersion
     val downloadState: StateFlow<DownloadState> = DownloadCoordinator.state
     val history: StateFlow<List<DownloadRecord>> = kadroApp.historyStore.records
+    val appearance: StateFlow<AppAppearance> = kadroApp.themeStore.appearance
 
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
 
     private var fetchJob: Job? = null
+
+    fun setThemeMode(mode: ThemeMode) = kadroApp.themeStore.setThemeMode(mode)
+
+    fun setAccentPalette(palette: AccentPalette) = kadroApp.themeStore.setAccentPalette(palette)
+
+    fun setUseDynamicColor(enabled: Boolean) = kadroApp.themeStore.setUseDynamicColor(enabled)
 
     fun onUrlChanged(value: String) {
         _uiState.update { it.copy(urlInput = value, fetchError = null) }
@@ -74,6 +97,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 fetchError = null,
                 metadata = null,
                 selectedQualityId = null,
+                selectedAudioTrackId = null,
+                splitByChapters = false,
+                selectedChapterIndices = emptySet(),
             )
         }
     }
@@ -83,7 +109,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (extracted.isBlank()) return
         _uiState.update { it.copy(urlInput = extracted, fetchError = null) }
         viewModelScope.launch {
-            // Wait until yt-dlp finishes unpacking on first launch before fetching
             engineState.first { it is EngineState.Ready }
             fetchFormats()
         }
@@ -118,6 +143,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     fetchError = null,
                     metadata = null,
                     selectedQualityId = null,
+                    selectedAudioTrackId = null,
+                    splitByChapters = false,
+                    selectedChapterIndices = emptySet(),
                 )
             }
             try {
@@ -129,13 +157,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     MediaTab.AUDIO
                 }
-                val defaultQuality = pickDefaultQuality(metadata, defaultTab)
+                val defaultAudioTrack = metadata.audioTracks.firstOrNull { it.isDefault }
+                    ?: metadata.audioTracks.firstOrNull()
+                val defaultQuality = pickDefaultQuality(metadata, defaultTab, defaultAudioTrack)
+                val allChapterIndices = metadata.chapters.map { it.index }.toSet()
+
                 _uiState.update {
                     it.copy(
                         isFetching = false,
                         metadata = metadata,
                         selectedTab = defaultTab,
                         selectedQualityId = defaultQuality?.id,
+                        selectedAudioTrackId = defaultAudioTrack?.id,
+                        splitByChapters = false,
+                        selectedChapterIndices = allChapterIndices,
                     )
                 }
             } catch (t: Throwable) {
@@ -152,15 +187,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectTab(tab: MediaTab) {
         _uiState.update { state ->
+            val track = state.selectedAudioTrack
             val list = when (tab) {
                 MediaTab.VIDEO -> state.metadata?.videoQualities.orEmpty()
-                MediaTab.AUDIO -> state.metadata?.audioQualities.orEmpty()
+                MediaTab.AUDIO -> track?.trackFormats?.takeIf { it.isNotEmpty() }
+                    ?: state.metadata?.audioQualities.orEmpty()
             }
             val currentStillValid = list.any { it.id == state.selectedQualityId }
             val nextId = if (currentStillValid) {
                 state.selectedQualityId
             } else {
-                state.metadata?.let { pickDefaultQuality(it, tab)?.id }
+                state.metadata?.let { pickDefaultQuality(it, tab, track)?.id }
             }
             state.copy(selectedTab = tab, selectedQualityId = nextId)
         }
@@ -168,6 +205,54 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectQuality(qualityId: String) {
         _uiState.update { it.copy(selectedQualityId = qualityId) }
+    }
+
+    fun selectAudioTrack(trackId: String) {
+        _uiState.update { state ->
+            val metadata = state.metadata ?: return@update state
+            val track = metadata.audioTracks.firstOrNull { it.id == trackId } ?: return@update state
+            val nextQualityId = if (state.selectedTab == MediaTab.AUDIO) {
+                track.trackFormats.firstOrNull()?.id ?: state.selectedQualityId
+            } else {
+                state.selectedQualityId
+            }
+            state.copy(
+                selectedAudioTrackId = track.id,
+                selectedQualityId = nextQualityId,
+            )
+        }
+    }
+
+    fun setSplitByChapters(enabled: Boolean) {
+        _uiState.update { state ->
+            val indices = if (enabled && state.selectedChapterIndices.isEmpty()) {
+                state.metadata?.chapters?.map { it.index }?.toSet().orEmpty()
+            } else {
+                state.selectedChapterIndices
+            }
+            state.copy(splitByChapters = enabled, selectedChapterIndices = indices)
+        }
+    }
+
+    fun toggleChapter(chapterIndex: Int) {
+        _uiState.update { state ->
+            val next = state.selectedChapterIndices.toMutableSet()
+            if (!next.add(chapterIndex)) {
+                next.remove(chapterIndex)
+            }
+            state.copy(selectedChapterIndices = next)
+        }
+    }
+
+    fun selectAllChapters() {
+        _uiState.update { state ->
+            val all = state.metadata?.chapters?.map { it.index }?.toSet().orEmpty()
+            state.copy(selectedChapterIndices = all)
+        }
+    }
+
+    fun clearSelectedChapters() {
+        _uiState.update { it.copy(selectedChapterIndices = emptySet()) }
     }
 
     fun startDownload(context: Context) {
@@ -178,7 +263,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _uiState.update { it.copy(snackbarMessage = "Дождитесь завершения текущей загрузки") }
             return
         }
-        DownloadCoordinator.startDownload(context.applicationContext, metadata, quality)
+        if (state.splitByChapters && metadata.chapters.isNotEmpty() && state.selectedChapterIndices.isEmpty()) {
+            _uiState.update { it.copy(snackbarMessage = "Выберите хотя бы один клип по таймкодам") }
+            return
+        }
+        DownloadCoordinator.startDownload(
+            context = context.applicationContext,
+            metadata = metadata,
+            quality = quality,
+            audioTrack = state.selectedAudioTrack,
+            splitByChapters = state.splitByChapters,
+            selectedChapterIndices = state.selectedChapterIndices,
+        )
     }
 
     fun cancelDownload(context: Context) {
@@ -218,14 +314,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(snackbarMessage = null) }
     }
 
-    private fun pickDefaultQuality(metadata: VideoMetadata, tab: MediaTab): QualityOption? {
+    private fun pickDefaultQuality(
+        metadata: VideoMetadata,
+        tab: MediaTab,
+        track: AudioTrackOption?,
+    ): QualityOption? {
         return when (tab) {
             MediaTab.VIDEO -> {
                 metadata.videoQualities.firstOrNull { it.height == 1080 }
                     ?: metadata.videoQualities.firstOrNull { it.height == 720 }
                     ?: metadata.videoQualities.firstOrNull()
             }
-            MediaTab.AUDIO -> metadata.audioQualities.firstOrNull()
+            MediaTab.AUDIO -> {
+                track?.trackFormats?.firstOrNull() ?: metadata.audioQualities.firstOrNull()
+            }
         }
     }
 
@@ -240,7 +342,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             lower.contains("video unavailable") ->
                 "Видео недоступно или удалено."
             lower.contains("sign in to confirm") ->
-                "YouTube запросил авторизацию для этого видео. Попробуйте обновить yt-dlp кнопкой в правом верхнем углу."
+                "YouTube запросил авторизацию для этого видео. Попробуйте обновить yt-dlp в разделе «Оформление»."
             text.isNotBlank() -> text.take(220)
             else -> "Не удалось получить список качеств. Попробуйте обновить yt-dlp или проверить ссылку."
         }
